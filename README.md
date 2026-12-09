@@ -28,7 +28,7 @@ already have.
 The picture can follow the weather. Here a script picks one of 56 drawings of a house from Home Assistant's weather,
 the sun and the snow on the ground ([try it](https://j3nt3-i.github.io/ha-glass-dashboard/demo/playground.html#bg=house)):
 
-![The same house in sun, a thunderstorm, snow, fog and a clear night, behind the glass sheet](docs/images/weather.jpg)
+![The same house in sun, rain at dusk, snow, fog and a clear night, behind the glass sheet](docs/images/weather.jpg)
 
 ## Requirements
 

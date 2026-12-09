@@ -6,7 +6,7 @@
 // They talk to the fake hass of phone.html through callService('light', 'turn_on' | 'turn_off' | 'toggle', ...) and
 // callService('scene', 'turn_on', ...).
 (() => {
-  if (customElements.get('demo-scenes')) return;
+  if (customElements.get('demo-scenes')) return;   // (also defines demo-title)
   const COLORS = { orange: '255, 152, 0', 'deep-orange': '255, 87, 34', amber: '255, 193, 7', teal: '0, 150, 136', 'deep-purple': '103, 58, 183', blue: '33, 150, 243' };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -62,23 +62,27 @@
         .head { display: flex; align-items: center; gap: 10px; padding: 14px 4px 6px; }
         .head h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; color: var(--primary-text-color); }
         .head span { font-size: 15px; color: var(--secondary-text-color); }
-        .pw { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; --mdc-icon-size: 22px;
-          background: rgba(158, 158, 158, .2); color: rgb(158, 158, 158); transition: transform 120ms, background-color 250ms, color 250ms; }
-        .pw.on { background: rgba(255, 193, 7, .22); color: rgb(255, 193, 7); }
+        .pw { margin-left: auto; width: 36px; height: 36px; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer; --mdc-icon-size: 22px;
+          background: none; color: rgb(189, 189, 189); transition: transform 120ms ease-out, color 250ms; -webkit-tap-highlight-color: transparent; }
+        .pw.on { color: rgb(255, 193, 7); }
         .pw:active { transform: scale(.92); }
+        :host-context(html:not(.light)) .pw { filter: saturate(.78) brightness(.8); }
         .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .l:active:not(:has(.sl:active)) { transform: scale(.94); }
         .l { box-sizing: border-box; padding: 12px; border-radius: var(--ha-card-border-radius, 12px); min-width: 0;
-          background: var(--ha-card-background, var(--card-background-color)); border: 1px solid var(--ha-card-border-color, var(--divider-color));
+          background: var(--ha-card-background, var(--card-background-color));
+          border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color)); box-shadow: var(--ha-card-box-shadow, none);
           display: flex; flex-direction: column; gap: 12px; transition: transform 160ms cubic-bezier(.2,.8,.2,1); }
         .top { display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; }
-        .ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; --mdc-icon-size: 20px;
+        .ic { flex: none; width: 36px; height: 36px; border-radius: var(--mush-icon-border-radius, 50%); display: grid; place-items: center; --mdc-icon-size: 20px;
           background: rgba(158, 158, 158, .2); color: rgb(158, 158, 158); transition: background-color 250ms, color 250ms, transform 80ms; }
         .ic:active { transform: scale(.88); }
         .on .ic { background: rgba(var(--lc), .2); color: rgb(var(--lc)); }
         .t { min-width: 0; display: flex; flex-direction: column; }
-        .t b { font-size: 14px; font-weight: 700; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .t small { font-size: 12px; color: var(--secondary-text-color); }
-        .sl { position: relative; height: 42px; border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, .14); touch-action: pan-y; cursor: pointer; }
+        .t b { font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .t small { font-size: 12px; font-weight: 500; line-height: 1.5; color: rgba(255, 255, 255, .62); }
+        :host-context(html:not(.light)) .sl, :host-context(html:not(.light)) .ic { filter: saturate(.78) brightness(.82); }
+        .sl { position: relative; height: 42px; border-radius: var(--mush-control-border-radius, 12px); overflow: hidden; background: rgba(255, 255, 255, .14); touch-action: pan-y; cursor: pointer; }
         .sl i { position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); background: rgb(var(--lc)); transition: width 120ms; }
         .sl i::after { content: ""; position: absolute; right: 6px; top: 50%; width: 4px; height: 50%; translate: 0 -50%; border-radius: 2px; background: rgba(255,255,255,.85); }
         .off .sl i { width: 0; }
@@ -147,6 +151,17 @@
     }
   }
 
+  // a section title like the Mushroom title card on the real dashboard
+  class DemoTitle extends HTMLElement {
+    setConfig(c) { this._c = c || {}; }
+    set hass(h) {
+      if (this.shadowRoot) return;
+      this.attachShadow({ mode: 'open' }).innerHTML = '<style>:host{display:block}h2{margin:0;padding:14px 4px 2px;font-size:22px;font-weight:700;letter-spacing:-0.01em;color:var(--primary-text-color)}</style><h2></h2>';
+      this.shadowRoot.querySelector('h2').textContent = this._c.title || '';
+    }
+  }
+
   customElements.define('demo-scenes', DemoScenes);
+  customElements.define('demo-title', DemoTitle);
   customElements.define('demo-room', DemoRoom);
 })();

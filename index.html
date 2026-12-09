@@ -170,12 +170,12 @@
       <p class="lead">The picture can change with the world outside. This house is drawn in 14 kinds of weather at 4 times
         of day; a small script picks the drawing from Home Assistant's weather, the height of the sun and the snow on the
         ground, and glass-sheet shows it behind the glass.</p>
-      <div class="wide"><img src="docs/images/weather.jpg" width="3213" height="1386" loading="lazy" alt="Five phones with the same house: sunny day, thunderstorm at night, snow, fog at dawn and a clear night with lit windows."></div>
+      <div class="wide"><img src="docs/images/weather.jpg" width="3213" height="1386" loading="lazy" alt="Five phones with the same house: sunny day, rain at dusk, snow, fog at dawn and a clear night with lit windows."></div>
       <div class="cta" style="justify-content:flex-start">
         <a class="btn primary" href="demo/playground.html#bg=house">Pick the weather yourself</a>
-        <a class="btn" href="demo/playground.html?animated=1#bg=house">See it animated</a>
+        <a class="btn" href="demo/playground.html#wx=rainy&amp;elev=-3">See it rain</a>
       </div>
-      <p class="caption">The scene and lamp tiles on the home page are Mushroom cards on the real dashboard (stand-ins in the demo). Drawings from <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a>, the script that animates them on the real dashboard: rain, clouds, lightning, lit windows, the cat, birds and passers-by.</p>
+      <p class="caption">In the playground the drawing moves like on the real dashboard: rain, clouds, lightning, windows that follow the lamps, the cat, birds. That animation comes from <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a>, through glass-sheet's <code>np-header-host</code> hook. The scene and lamp tiles on the home page are Mushroom cards on the real dashboard (stand-ins in the demo).</p>
     </div>
   </section>
 

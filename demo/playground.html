@@ -58,13 +58,6 @@
   .links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
   [hidden] { display: none !important; }
 
-  section.anim { max-width: 1240px; margin: 8px auto 0; padding: 0 20px 40px; }
-  section.anim h2 { font-size: 20px; margin: 0 0 6px; }
-  section.anim > p { margin: 0 0 14px; color: var(--ink-2); max-width: 760px; }
-  .anim-frame { border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: #111; }
-  .anim-frame iframe { display: block; width: 100%; height: 940px; border: 0; }
-  .anim-cover { display: grid; place-items: center; min-height: 240px; text-align: center; color: var(--ink-2); padding: 24px;
-    background: center / cover no-repeat linear-gradient(rgba(15,17,21,.4), rgba(15,17,21,.75)), var(--cover, none); }
   .btn { font: 600 14px var(--font); color: #0f1115; background: var(--accent); border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; }
   footer { padding: 18px 20px 28px; color: var(--ink-3); font-size: 12px; border-top: 1px solid #23262c; }
 
@@ -73,8 +66,6 @@
     .panel { width: 100%; max-width: 480px; }
     header.top { padding: 12px 16px; }
     header.top nav a.hide-s { display: none; }
-    section.anim { padding: 0 16px 32px; }
-    .anim-frame iframe { height: 1500px; }
   }
 </style>
 </head>
@@ -93,8 +84,8 @@
 
   <div class="panel">
     <h1>Playground</h1>
-    <p>The real glass-sheet and cards on a stand-in Home Assistant. Tap the tabs, the scenes and the lamps; drag the bar on
-      top of the sheet to see the house.</p>
+    <p>The real glass-sheet and cards on a stand-in Home Assistant, in a pretend iPhone. Tap the tabs, the scenes and the
+      lamps (the windows follow them); drag the bar on top of the sheet to see the house.</p>
 
     <h2>Background</h2>
     <label class="f">Picture
@@ -110,6 +101,9 @@
       <label class="f" style="margin-top:10px"><span>Sun elevation <b id="elevOut"></b></span><input type="range" id="elev" min="-20" max="45" step="1"></label>
       <label class="f" id="risingField" style="margin-top:6px">The sun is
         <select id="rising"><option value="1">Rising (morning)</option><option value="0">Setting (evening)</option></select>
+      </label>
+      <label class="f" style="margin-top:10px">Wind
+        <select id="wind"><option value="0">Calm</option><option value="1">Windy (from 29 km/h)</option><option value="2">Storm (from 50 km/h)</option></select>
       </label>
       <label class="f" style="margin-top:10px"><span>Snow on the ground <b id="snowOut"></b></span><input type="range" id="snow" min="0" max="15" step="1"></label>
       <div class="verdict" aria-live="polite" style="margin-top:10px">Drawing: <span class="slug" id="slug"></span><ol id="why"></ol></div>
@@ -151,26 +145,10 @@
     <div class="yaml"><pre id="yaml"></pre><button type="button" id="copy">Copy</button></div>
     <p class="hint" id="yamlNote"></p>
 
-    <div class="links"><a id="openPhone" href="#" target="_blank" rel="noopener">Open the phone full screen</a><a href="#animated">The house, animated ↓</a></div>
+    <div class="links"><a id="openPhone" href="#" target="_blank" rel="noopener">Open the phone full screen</a><a href="https://j3nt3-i.github.io/mijn-huis-header/viewer.html" target="_blank" rel="noopener">All animation details (Dutch)</a></div>
   </div>
 </div>
 
-<section class="anim" id="animated">
-  <h2>The house, animated</h2>
-  <p>On the real dashboard the drawing moves: rain and snow fall, clouds drift, lightning flickers, the windows light up
-    with the real lamps, the cat sits in the window, notes float out when a speaker plays, and birds, a dog and passers-by
-    come along. This is the test page of <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a>, the
-    script behind it (labels in Dutch).</p>
-  <div class="anim-frame" id="animFrame">
-    <div class="anim-cover" id="animCover">
-      <div>
-        <p style="margin:0 0 12px">Loads about 1 MB of drawings.</p>
-        <button type="button" class="btn" id="animLoad">Show the animated house</button>
-        <p class="hint" style="margin-top:10px"><a href="https://j3nt3-i.github.io/mijn-huis-header/viewer.html" target="_blank" rel="noopener">Or open it in a new tab</a></p>
-      </div>
-    </div>
-  </div>
-</section>
 
 <footer>Glass Dashboard is MIT licensed. The house drawings are from <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a>
   and are not part of the MIT-licensed code. Not affiliated with Home Assistant.</footer>
@@ -199,6 +177,10 @@
     const alias = { 'clear-night': 'sunny', hail: 'snowy-rainy', exceptional: 'cloudy' };
     if (alias[wx]) { why.push('No own drawing for ' + NAMES[wx].toLowerCase() + ': <code>' + alias[wx] + '</code>'); wx = alias[wx]; }
     else why.push('Weather <code>' + wx + '</code>');
+    if (st.wind > 0 && (wx === 'sunny' || wx === 'cloudy')) {
+      const w = wx === 'cloudy' ? 'windy-variant' : 'windy';
+      why.push((st.wind > 1 ? 'Storm' : 'Wind') + ' on a dry day: <code>' + w + '</code>'); wx = w;
+    } else if (st.wind > 0) why.push((st.wind > 1 ? 'Storm' : 'Wind') + ': the rain or snow blows sideways');
     if (st.snow >= 1) {
       if (['sunny', 'partlycloudy', 'windy'].includes(wx)) { why.push(st.snow + ' cm of snow under a dry sky: <code>snowsun</code>'); wx = 'snowsun'; }
       else if (wx === 'snowy-rainy') { why.push(st.snow + ' cm of snow: sleet onto snow, <code>sleet</code>'); wx = 'sleet'; }
@@ -210,7 +192,7 @@
 
   // ---- state (kept in the address, so a link shows the same; only known values are taken from it) ----
   const DEFAULT = { bg: 'house', backdrop: 'aurora', own: false, colors: ['#5b5bd6', '#1fa38a', '#9b3fb8', '#2a6fdb'], url: '',
-    wx: 'partlycloudy', elev: -3, rising: false, snow: 0, theme: 'dark', greeting: true, date: true, weather: true, lights: true, hour: '' };
+    wx: 'partlycloudy', elev: -3, rising: false, snow: 0, wind: 0, theme: 'dark', greeting: true, date: true, weather: true, lights: true, hour: '' };
   const ALLOWED = { bg: ['none', 'house', 'url'], backdrop: ['aurora', 'gradient', 'none'], theme: ['dark', 'light'],
     hour: ['', '8', '14', '19', '2'], wx: WEATHER.map((w) => w[0]) };
   const clamp = (n, a, b) => Math.min(b, Math.max(a, Math.round(n)));
@@ -223,6 +205,7 @@
       else if (typeof d === 'boolean') st[k] = v === '1';
       else if (k === 'elev') st[k] = clamp(Number(v) || 0, -20, 45);
       else if (k === 'snow') st[k] = clamp(Number(v) || 0, 0, 15);
+      else if (k === 'wind') st[k] = clamp(Number(v) || 0, 0, 2);
       else if (k === 'colors') { const c = v.split(','); if (c.length === 4 && c.every((x) => /^#[0-9a-f]{6}$/i.test(x))) st[k] = c; }
       else if (k === 'url') st[k] = v.slice(0, 2000);
     }
@@ -262,7 +245,7 @@
   };
   const phoneQuery = () => {
     const q = new URLSearchParams({ mode: mode(), view: 'home', theme: st.theme });
-    if (st.bg === 'house') q.set('house', pickDrawing(st).slug);
+    if (st.bg === 'house') { q.set('house', pickDrawing(st).slug); if (st.wind) q.set('wind', st.wind); }
     if (st.bg === 'url') q.set('background', ownUrl());
     const g = greetFor(); q.set('wx', g.wx); q.set('temp', g.temp); if (g.hour !== '' && g.hour != null) q.set('hour', g.hour);
     if (mode() === 'page') { q.set('backdrop', st.backdrop); if (st.own) q.set('colors', st.colors.join(',')); }
@@ -279,7 +262,11 @@
     const load = () => { ready = false; try { frame.contentWindow.location.replace(new URL(url, location.href).href); } catch (e) { frame.src = url; } };
     if (loadedMode !== mode()) { loadedMode = mode(); load(); return; }
     if (!ready) return;
-    try { const g = greetFor(); frame.contentWindow.demo.set({ theme: st.theme, wx: g.wx, temp: g.temp, hour: g.hour, glass: glassOptions() }); }
+    try {
+      const g = greetFor();
+      frame.contentWindow.demo.set({ theme: st.theme, wx: g.wx, temp: g.temp, hour: g.hour, glass: glassOptions(),
+        house: st.bg === 'house' ? pickDrawing(st).slug : null, wind: st.wind });
+    }
     catch (e) { load(); }
   };
   window.addEventListener('message', (e) => { if (e.source === frame.contentWindow && e.data && e.data.type === 'glass-demo-ready') { ready = true; sync(); } });
@@ -315,6 +302,7 @@
   bind('elev', 'input', (e) => { st.elev = Number(e.value); });
   bind('rising', 'change', (e) => { st.rising = e.value === '1'; });
   bind('snow', 'input', (e) => { st.snow = Number(e.value); });
+  bind('wind', 'change', (e) => { st.wind = Number(e.value); });
   bind('backdrop', 'change', (e) => { st.backdrop = e.value; });
   bind('ownColors', 'change', (e) => { st.own = e.checked; });
   bind('url', 'change', (e) => { st.url = e.value; });
@@ -327,15 +315,12 @@
     catch (e) { $('copy').textContent = 'Select it'; }
     setTimeout(() => { $('copy').textContent = 'Copy'; }, 1600);
   });
-  $('animLoad').addEventListener('click', () => {
-    $('animFrame').innerHTML = '<iframe title="The house, animated (mijn-huis-header test page)" src="https://j3nt3-i.github.io/mijn-huis-header/viewer.html"></iframe>';
-  });
 
   let t = 0;
   function update() {
     const house = st.bg === 'house', page = st.bg === 'none';
     $('bg').value = st.bg; $('housePanel').hidden = !house; $('pagePanel').hidden = !page; $('urlPanel').hidden = st.bg !== 'url';
-    $('wx').value = st.wx; $('elev').value = st.elev; $('snow').value = st.snow; $('rising').value = st.rising ? '1' : '0';
+    $('wx').value = st.wx; $('wind').value = String(st.wind); $('elev').value = st.elev; $('snow').value = st.snow; $('rising').value = st.rising ? '1' : '0';
     $('elevOut').textContent = (st.elev > 0 ? '+' : '') + st.elev + '°';
     $('snowOut').textContent = st.snow + ' cm';
     $('risingField').hidden = st.elev < -6 || st.elev > 6;
@@ -350,7 +335,6 @@
       const p = pickDrawing(st);
       $('slug').textContent = p.slug;
       $('why').innerHTML = p.why.map((w) => '<li>' + w + '</li>').join('');
-      $('animCover').style.setProperty('--cover', 'url("' + HOUSE + p.slug + '.svg")');
     }
     renderYaml(); saveHash();
     clearTimeout(t); t = setTimeout(sync, 60);   // (sliders: one update per pause)
@@ -363,10 +347,7 @@
     document.documentElement.style.setProperty('--s', Math.max(0.5, s).toFixed(3));
   };
   addEventListener('resize', fit); fit();
-  $('animCover').style.setProperty('--cover', 'url("' + HOUSE + 'rainy-dusk.svg")');
   update();
-  // ?animated=1 (the "See it animated" link): open the animated house right away
-  if (new URLSearchParams(location.search).get('animated') === '1') { $('animLoad').click(); setTimeout(() => $('animated').scrollIntoView(), 300); }
 })();
 </script>
 </body>

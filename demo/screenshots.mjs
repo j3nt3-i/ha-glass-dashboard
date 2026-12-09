@@ -40,13 +40,13 @@ const SHOTS = [
   { file: 'page-music.jpg', q: 'mode=page&view=music&hour=19' },
   { file: 'page-vacuum.jpg', q: 'mode=page&view=vacuum&hour=19' },
   // close-ups of the cards
-  { file: 'card-thermo.jpg', q: 'mode=page&view=climate&hour=19', clip: SECTION(0) },
-  { file: 'card-music.jpg', q: 'mode=page&view=music&hour=19', clip: SECTION(1) },
+  { file: 'card-thermo.jpg', q: 'mode=page&view=climate&hour=19', clip: SECTION(0) + '.children[1]' },
+  { file: 'card-music.jpg', q: 'mode=page&view=speakers&hour=19', clip: SECTION(0) + '.children[0]' },
   { file: 'card-vacuum.jpg', q: 'mode=page&view=vacuum&hour=19', clip: SECTION(0) },
-  { file: 'card-music-shelf.jpg', q: 'mode=page&view=music&hour=19', clip: SECTION(0) },
+  { file: 'card-music-shelf.jpg', q: 'mode=page&view=music&hour=19', clip: SECTION(0) + '.children[1]' },
 ];
 // the house in several kinds of weather (HOUSES=<comma list> to choose others), each with a greeting to match
-const HOUSES = (process.env.HOUSES || 'sunny-day,lightning-rainy-night,snowy-day,fog-dawn,sunny-night').split(',');
+const HOUSES = (process.env.HOUSES || 'sunny-day,rainy-dusk,snowy-day,fog-dawn,sunny-night').split(',');
 function matchName(slug) {
   const m = slug.match(/^([a-z-]+?)-(dawn|day|dusk|night)$/);
   if (!m) return '';
@@ -110,7 +110,7 @@ try {
     await page('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: SCALE, mobile: true });
     await page('Page.navigate', { url: BASE + '/demo/phone.html?' + s.q });
     if (!(await waitFor('window.__demoReady === true'))) throw new Error('demo did not load: ' + s.q + ' (is the server running at ' + BASE + '?)');
-    await sleep(2200);   // glass-sheet's first ticks, icons, fonts
+    await sleep(/mode=sheet/.test(s.q) ? 5000 : 2200);   // glass-sheet's first ticks, icons, fonts (and the animated house's layers)
     if (s.run) { await evaluate(s.run); await sleep(900); }
     const errs = await evaluate('window.__demoErrors');
     if (errs && errs.length) console.warn('  page errors:', errs);
