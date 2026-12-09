@@ -150,6 +150,9 @@ the background, so switching tabs is instant. The browser's back button works as
 - The sheet only comes down when you drag its **handle**. A scroll inside the content stops at the top of the page.
 - When the bottom edge of the picture is light (snow, a bright photo), cards are drawn as light glass with dark text
   while the sheet is low. This needs a picture on the same origin as Home Assistant (for example `/local/...`).
+- A picture that does not fill the screen (for example `background_size: 100% auto` for a drawing as wide as the
+  screen) is continued below with the colour of its bottom edge (in the lower half of the screen; same origin needed
+  too), so a lawn simply goes on.
 - The header text, greeting and cards use white text, which suits most photos. A dark or busy picture works best.
 
 ## Page mode

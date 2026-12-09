@@ -1,6 +1,6 @@
 # Glass Thermostat Card
 
-<img src="images/card-thermo.jpg" width="360" alt="Two thermostat tiles: heating to 21.5 degrees and idle at 19">
+<img src="images/card-thermo.jpg" width="360" alt="Four thermostat tiles, two of them heating">
 
 A thermostat tile that does one thing well: show the room temperature and let you nudge the target up or down.
 

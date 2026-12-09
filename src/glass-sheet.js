@@ -120,7 +120,7 @@
       --ha-card-background: var(--np-cardnow); --card-background-color: var(--np-cardnow);
       --np-scene-blur: blur(16px) saturate(1.5);   /* for cards that opt in through card_mod */
       --np-scene-fg: #fff; --np-scene-fg2: rgba(255, 255, 255, 0.72);
-      --primary-text-color: #fff; --secondary-text-color: rgba(255, 255, 255, 0.72); }
+      --primary-text-color: #fff; --secondary-text-color: rgba(255, 255, 255, 0.72); --rgb-primary-text-color: 255, 255, 255; }
     :host([np-sheet][np-up]) #view { --np-cardnow: rgba(255, 255, 255, 0.08); }
     /* np-kick: the cards' blur (and page mode's frosted header) off for real drawn frames, so WebKit drops their blur
        layer and builds a new one */
@@ -176,6 +176,10 @@
     :host([np-over]) .np-handle > * { opacity: 0 !important; transition: none !important; }
     /* the background behind everything: the picture over a neutral gradient (which also shows without a picture) */
     .np-bg { position: fixed; inset: 0 var(--np-right, 0px) 0 var(--np-left, 0px); z-index: -2; pointer-events: none; background: linear-gradient(165deg, #4a5a74 0%, #2c3648 55%, #1c222d 100%); overflow: hidden; }
+    /* below a picture that does not fill the screen (e.g. background_size: 100% auto), the colour of its bottom edge
+       carries on, so a lawn simply continues (the lower half only, under the picture) */
+    :host([np-sheet]:not([np-page])[np-backdrop="image"]) .np-bg::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 50%;
+      background: var(--np-lawn, transparent); }
     .np-bg i { position: absolute; inset: 0; background-image: var(--np-bg-img, none); background-position: var(--np-bg-pos, center);
       background-size: var(--np-bg-size, cover); background-repeat: no-repeat; }
     .np-host { position: absolute; inset: 0; }
@@ -215,7 +219,8 @@
     :host([np-sheet][np-page][np-scrolled]) .header { background: color-mix(in srgb, var(--primary-background-color) 66%, transparent) !important;
       -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
       box-shadow: 0 0.5px 0 color-mix(in srgb, var(--primary-text-color) 14%, transparent) !important; }
-    :host([np-sheet][np-page]) { --np-page-card: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 62%, transparent);
+    :host([np-sheet][np-page]) { --np-page-rgb: var(--rgb-primary-text-color, 33, 33, 33);
+      --np-page-card: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 62%, transparent);
       --np-page-fg: var(--primary-text-color); --np-page-fg2: var(--secondary-text-color);
       --np-c1: var(--primary-color, #03a9f4); --np-c2: var(--accent-color, #ff9800); --np-c3: #7c4dff; --np-c4: #00bfa5;
       --np-blob-o: 0.5; }
@@ -226,6 +231,7 @@
     :host([np-sheet][np-page]:not([np-lightui])) { --np-blob-o: 0.4; }
     :host([np-sheet][np-page]) .header { color: var(--primary-text-color) !important; --app-header-text-color: var(--primary-text-color); --sidebar-icon-color: var(--primary-text-color); }
     :host([np-sheet][np-page]) #view { --np-cardnow: var(--np-page-card); --primary-text-color: var(--np-page-fg); --secondary-text-color: var(--np-page-fg2);
+      --rgb-primary-text-color: var(--np-page-rgb);
       --np-scene-fg: var(--np-page-fg); --np-scene-fg2: var(--np-page-fg2); }
     :host([np-sheet][np-page]) .np-nav { background: color-mix(in srgb, var(--primary-background-color) 72%, transparent); --np-on: var(--primary-text-color); --np-off: var(--secondary-text-color); }
     :host([np-sheet][np-page]) .np-greet { color: var(--primary-text-color); text-shadow: none; }
@@ -672,15 +678,19 @@
     if (hui.getAttribute('np-backdrop') !== bd) hui.setAttribute('np-backdrop', bd);
     const cols = Array.isArray(O.backdrop_colors) ? O.backdrop_colors : [];
     for (let i = 0; i < 4; i++) setVar('--np-c' + (i + 1), cols[i]);
-    if (!url || isCss) { if (hui.hasAttribute('np-lightground')) hui.removeAttribute('np-lightground'); lawnFor = null; return; }
+    // (the measured colour belongs to one picture: another picture starts without it until it is measured)
+    if (lawnOf !== null && lawnOf !== url) lawnClear();
+    if (!url || isCss) { lawnFor = null; return; }
     if (url !== lawnFor && Date.now() - lawnTry > 5000 && !(lawnFailUrl === url && lawnFails >= 5)) { if (lawnFor === null) lawnCached(url); lawnFor = url; lawnColour(url); }
   };
   // the colour of the picture's bottom edge: a light one (snow, a bright photo) makes the cards light while the sheet is low
   let lawnFor = null, lawnTry = 0, lawnFails = 0, lawnFailUrl = null;
   const cacheKey = (url) => String(url).split('?')[0];
   // the last good colour for this picture, so a fresh start never shows dark cards on a light picture first
-  const lawnApply = (rgb, light) => { if (!hui) return; hui.style.setProperty('--np-lawn', rgb); hui.toggleAttribute('np-lightground', !!light); };
-  const lawnCached = (url) => { try { const c = JSON.parse(localStorage.getItem('np-lawn') || 'null'); if (c && c.rgb && c.url === cacheKey(url)) lawnApply(c.rgb, c.light); } catch (e) {} };
+  let lawnOf = null;   // the picture the current --np-lawn / np-lightground belong to
+  const lawnApply = (rgb, light, url) => { if (!hui) return; lawnOf = url; hui.style.setProperty('--np-lawn', rgb); hui.toggleAttribute('np-lightground', !!light); };
+  const lawnClear = () => { lawnOf = null; if (!hui) return; hui.style.removeProperty('--np-lawn'); hui.removeAttribute('np-lightground'); };
+  const lawnCached = (url) => { try { const c = JSON.parse(localStorage.getItem('np-lawn') || 'null'); if (c && c.rgb && c.url === cacheKey(url)) lawnApply(c.rgb, c.light, url); } catch (e) {} };
   const lawnColour = (url) => {
     const img = new Image();
     const fail = () => {   // try again in a while (a few times per picture)
@@ -698,7 +708,7 @@
         if (lawnFor === url && hui) {
           const rgb = 'rgb(' + Math.round(r / n) + ', ' + Math.round(gr / n) + ', ' + Math.round(b / n) + ')';
           const light = (0.2126 * r + 0.7152 * gr + 0.0722 * b) / n > 170;
-          lawnApply(rgb, light);
+          lawnApply(rgb, light, url);
           try { localStorage.setItem('np-lawn', JSON.stringify({ rgb, light, url: cacheKey(url) })); } catch (e) {}
         }
       } catch (e) { fail(); }

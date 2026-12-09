@@ -8,15 +8,18 @@
   glass-sheet and the cards on a stand-in Home Assistant dashboard, for a phone-sized window (or the device mode of
   your browser's developer tools). Used for the screenshots in docs/images (see demo/screenshots.mjs).
   Open it from the repository root over http (python3 -m http.server 8000), as /demo/phone.html:
-    ?mode=page (default) or ?mode=sheet (with demo/backdrop.svg as the picture)
+    ?mode=sheet (default: the house drawing behind a glass sheet) or ?mode=page (no picture: a glass page)
+    &house=<drawing> (sheet mode: one of the 56 house drawings, <weather>-<dawn|day|dusk|night>, default partlycloudy-dusk)
     &view=home | climate | vacuum | music
     &theme=dark (default) or light
-    &background=<picture url> (sheet mode; relative to demo/, for example house/sunny-day.svg)
+    &background=<picture url or CSS gradient> (sheet mode: your own picture instead of the house)
     &bgsize=<css> &bgpos=<css> (the picture's background_size and background_position)
     &wx=<weather state> &temp=<°C> &hour=<0-23> (what the greeting says)
     &backdrop=aurora|gradient|none &colors=<c1,c2,c3,c4> (page mode)
     &greeting=0 &date=0 &weather=0 &lights=0 (switch parts of the greeting off)
   The playground (demo/playground.html) changes all of this live through window.demo.set({...}) in this frame.
+  The Home view copies the author's own Home page; its scene and room cards are stand-ins for Mushroom cards
+  (demo/stand-in-cards.js). The house drawings come from the mijn-huis-header repository's GitHub Pages.
   The stand-in mimics only the parts of the dashboard frontend glass-sheet uses (hui-root, hui-view, the header). Tab
   taps change the address to /demo/<view>; to reload after that, open phone.html again.
   Icons come from @mdi/js on jsDelivr, the same icon set Home Assistant uses.
@@ -41,12 +44,13 @@
   window.addEventListener('error', (e) => { window.__demoErrors.push(String(e.message || e)); });
 </script>
 <script src="../dist/ha-glass-dashboard.js"></script>
+<script src="stand-in-cards.js"></script>
 </head>
 <body>
 <home-assistant></home-assistant>
 <script type="module">
   const q = new URLSearchParams(location.search);
-  const MODE = q.get('mode') === 'sheet' ? 'sheet' : 'page';
+  const MODE = q.get('mode') === 'page' ? 'page' : 'sheet';
   const VIEW = q.get('view') || 'home';
   let LIGHT = q.get('theme') === 'light';
   document.documentElement.classList.toggle('light', LIGHT);
@@ -55,9 +59,16 @@
   let HOUR = q.get('hour') != null && q.get('hour') !== '' ? Number(q.get('hour')) : null;
   const realHours = Date.prototype.getHours;
   Date.prototype.getHours = function () { return HOUR == null ? realHours.call(this) : HOUR; };
-  // sheet mode's picture: demo/backdrop.svg, or your own with &background=<url> (relative to demo/)
-  const bgParam = q.get('background') || 'backdrop.svg';
-  const BACKDROP = /^\s*(repeating-)?(linear|radial|conic)-gradient\(/i.test(bgParam) ? bgParam : new URL(bgParam, location.href).href;
+  // sheet mode's picture: the house drawing (same origin when this site and mijn-huis-header sit side by side, as on
+  // GitHub Pages), or your own with &background=<url>
+  const HOUSE = location.pathname.startsWith('/ha-glass-dashboard/') ? '/mijn-huis-header/hh_prep/' : 'https://j3nt3-i.github.io/mijn-huis-header/hh_prep/';
+  const SLUG = /^[a-z-]+-(dawn|day|dusk|night)$/.test(q.get('house') || '') ? q.get('house') : 'partlycloudy-dusk';
+  const bgParam = q.get('background');
+  const isGradient = (v) => /^\s*(repeating-)?(linear|radial|conic)-gradient\(/i.test(v);
+  const BACKDROP = bgParam ? (isGradient(bgParam) ? bgParam : new URL(bgParam, location.href).href) : new URL(HOUSE + SLUG + '.svg', location.href).href;
+  // the house sits like on the real dashboard: full width, its top 33vw above the screen; another picture covers it
+  const BG_SIZE = q.get('bgsize') || (bgParam ? 'cover' : '100% auto');
+  const BG_POS = q.get('bgpos') || (bgParam ? 'center' : 'center calc(env(safe-area-inset-top) - 33vw)');
   const off = (k) => q.get(k) === '0';
   // glass-sheet reads the dashboard and the view from the address: /<dashboard>/<view>
   const DASH = location.pathname.split('/')[1] || 'demo';
@@ -99,7 +110,7 @@
   const playing = { app_name: 'Default Media Receiver', media_title: 'Morning Jazz', media_artist: 'Demo Radio', media_content_id: 'media-source://demo/morning-jazz', media_content_type: 'music', entity_picture: ART };
   const states = {
     'weather.home': S(WX, { friendly_name: 'Home', temperature: TEMP, temperature_unit: '°C' }),   // (window.demo.set changes it)
-    'light.kitchen': S('on', {}), 'light.living_room': S('on', {}), 'light.hallway': S('off', {}),
+    'input_text.demo_active_scene': S('scene.cozy', {}),
     'climate.living_room': S('heat', { friendly_name: 'Living room', hvac_modes: ['off', 'heat'], hvac_action: 'heating', current_temperature: 19.6, temperature: 21.5, min_temp: 7, max_temp: 30, target_temp_step: 0.5 }),
     'climate.study': S('heat', { friendly_name: 'Study', hvac_modes: ['off', 'heat'], hvac_action: 'idle', current_temperature: 20.4, temperature: 19, min_temp: 7, max_temp: 30, target_temp_step: 0.5 }),
     'climate.bedroom': S('heat', { friendly_name: 'Bedroom', hvac_modes: ['off', 'heat'], hvac_action: 'idle', current_temperature: 17.8, temperature: 17, min_temp: 7, max_temp: 30, target_temp_step: 0.5 }),
@@ -119,6 +130,37 @@
     'media_player.downstairs_group': S('playing', Object.assign({ friendly_name: 'Downstairs', volume_level: 0.38 }, spk, playing)),
     'media_player.everywhere_group': S('off', Object.assign({ friendly_name: 'Everywhere' }, spk)),
   };
+  // ---- the Home view: lamps per room and the scenes that set them ----
+  const WARM = [255, 167, 87], DAY = [255, 236, 214];
+  const LIGHTS = {
+    'light.living_room_light': 'Living room light', 'light.table_light': 'Table light', 'light.corner_light': 'Corner light',
+    'light.round_lamp': 'Round lamp', 'light.square_lamp': 'Square lamp', 'light.standing_light': 'Standing light',
+    'light.kitchen_light': 'Kitchen light', 'light.bedroom_light': 'Bedroom light', 'light.bedlight': 'Bedlight',
+    'light.hall_lamp': 'Hall lamp', 'light.bathroom_lamp': 'Bathroom lamp',
+  };
+  for (const [id, name] of Object.entries(LIGHTS)) states[id] = S('off', { friendly_name: name, brightness: 0, rgb_color: WARM, supported_color_modes: ['color_temp'] });
+  states['switch.christmas_tree'] = S('off', { friendly_name: 'Christmas tree' });
+  const SCENES = {
+    'scene.cozy': { name: 'Cozy time', set: { 'light.table_light': 50, 'light.corner_light': 40, 'light.round_lamp': 45, 'light.square_lamp': 35, 'light.standing_light': 40, 'switch.christmas_tree': 1 } },
+    'scene.chill': { name: 'Chill time', set: { 'light.living_room_light': 60, 'light.table_light': 70, 'light.standing_light': 60, 'light.kitchen_light': 50, 'switch.christmas_tree': 1 } },
+    'scene.day': { name: 'Day time', day: true, set: { 'light.living_room_light': 100, 'light.table_light': 100, 'light.corner_light': 100, 'light.round_lamp': 100, 'light.square_lamp': 100, 'light.standing_light': 100, 'light.kitchen_light': 100 } },
+    'scene.bed': { name: 'Bed time', set: { 'light.bedlight': 30, 'light.hall_lamp': 20 } },
+    'scene.sleep': { name: 'Sleep', set: {} },
+    'scene.going_out': { name: 'Going out', set: {} },
+  };
+  const switchable = [...Object.keys(LIGHTS), 'switch.christmas_tree'];
+  for (const [id, sc] of Object.entries(SCENES)) states[id] = S('2026-12-01T18:00:00', { friendly_name: sc.name, entity_id: Object.keys(sc.set).length ? Object.keys(sc.set) : switchable });
+  const setLight = (id, pct, rgb) => {
+    if (id.startsWith('switch.')) { states[id] = S(pct > 0 ? 'on' : 'off', states[id].attributes); return; }
+    const a = Object.assign({}, states[id].attributes, { brightness: Math.round(pct * 2.55) }, rgb ? { rgb_color: rgb } : {});
+    states[id] = S(pct > 0 ? 'on' : 'off', a);
+  };
+  const applyScene = (id) => {
+    const sc = SCENES[id]; if (!sc) return;
+    for (const l of switchable) setLight(l, sc.set[l] || 0, sc.day ? DAY : WARM);
+    states['input_text.demo_active_scene'] = S(id, {});
+  };
+  applyScene('scene.cozy');
   const ids = (d) => [].concat(d && d.entity_id != null ? d.entity_id : []);
   const setState = (id, state, attrs) => { const o = states[id]; if (o) states[id] = S(state == null ? o.state : state, Object.assign({}, o.attributes, attrs || {})); };
   let hass;
@@ -135,6 +177,17 @@
       else if (domain === 'media_player' && service === 'volume_set') ids(d).forEach((e) => setState(e, null, { volume_level: d.volume_level }));
       else if (domain === 'select' && service === 'select_option') ids(d).forEach((e) => setState(e, d.option));
       else if (domain === 'vacuum' && service === 'set_fan_speed') ids(d).forEach((e) => setState(e, null, { fan_speed: d.fan_speed }));
+      else if (domain === 'scene' && service === 'turn_on') ids(d).forEach(applyScene);
+      else if (['light', 'switch', 'homeassistant'].includes(domain)) {
+        // a lamp changed by hand: the scene no longer holds
+        states['input_text.demo_active_scene'] = S('', {});
+        ids(d).forEach((e) => {
+          if (!states[e]) return;
+          const isOn = states[e].state === 'on', last = Math.round((states[e].attributes.brightness || 0) / 2.55) || 70;
+          const on = service === 'turn_on' || (service === 'toggle' && !isOn);
+          setLight(e, on ? (d.brightness_pct != null ? d.brightness_pct : (isOn ? last : last)) : 0);
+        });
+      }
       setTimeout(push, 200);
       return Promise.resolve();
     },
@@ -169,14 +222,35 @@
   const config = {
     title: 'Home',
     glass_sheet: Object.assign(
-      MODE === 'sheet' ? { background: BACKDROP, background_size: q.get('bgsize') || 'cover', background_position: q.get('bgpos') || 'center' }
+      MODE === 'sheet' ? { background: BACKDROP, background_size: BG_SIZE, background_position: BG_POS }
         : { mode: 'page', backdrop: q.get('backdrop') || 'aurora' },
       q.get('colors') ? { backdrop_colors: q.get('colors').split(',') } : {},
       off('greeting') ? { greeting: false } : {}, off('date') ? { show_date: false } : {},
       off('weather') ? { weather_entity: 'none' } : {}, off('lights') ? { show_lights: false } : {}),
     views: [
-      { title: 'Home', path: 'home', icon: 'mdi:home', sections: [{ two: true, cards: [thermo('climate.living_room'), thermo('climate.study')] }, { cards: [group] }, { cards: [vacuum] }] },
-      { title: 'Climate', path: 'climate', icon: 'mdi:thermostat', sections: [{ two: true, cards: [thermo('climate.living_room'), thermo('climate.study'), thermo('climate.bedroom'), thermo('climate.bathroom')] }] },
+      { title: 'Home', path: 'home', icon: 'mdi:home', sections: [
+        { cards: [{ type: 'demo-scenes', scenes: [
+          { entity: 'scene.cozy', name: 'Cozy time', icon: 'mdi:sofa', color: 'orange' },
+          { entity: 'scene.chill', name: 'Chill time', icon: 'mdi:lamps', color: 'deep-orange' },
+          { entity: 'scene.day', name: 'Day time', icon: 'mdi:white-balance-sunny', color: 'amber' },
+          { entity: 'scene.bed', name: 'Bed time', icon: 'mdi:bed', color: 'teal' },
+          { entity: 'scene.sleep', name: 'Sleep', icon: 'mdi:power-sleep', color: 'deep-purple' },
+          { entity: 'scene.going_out', name: 'Going out', icon: 'mdi:exit-run', color: 'blue' }] }] },
+        { cards: [{ type: 'demo-room', name: 'Living Room', temperature: 'climate.living_room', lights: [
+          { entity: 'light.living_room_light', name: 'Living room light', icon: 'mdi:ceiling-light' },
+          { entity: 'light.table_light', name: 'Table light', icon: 'mdi:lamp' },
+          { entity: 'light.corner_light', name: 'Corner light', icon: 'mdi:floor-lamp' },
+          { entity: 'light.round_lamp', name: 'Round lamp', icon: 'mdi:lightbulb' },
+          { entity: 'light.square_lamp', name: 'Square lamp', icon: 'mdi:lamp' },
+          { entity: 'light.standing_light', name: 'Standing light', icon: 'mdi:floor-lamp' },
+          { entity: 'switch.christmas_tree', name: 'Christmas tree', icon: 'mdi:pine-tree' }] }] },
+        { cards: [{ type: 'demo-room', name: 'Kitchen', lights: [{ entity: 'light.kitchen_light', name: 'Kitchen light', icon: 'mdi:ceiling-light' }] }] },
+        { cards: [{ type: 'demo-room', name: 'Bedroom', temperature: 'climate.bedroom', lights: [
+          { entity: 'light.bedroom_light', name: 'Bedroom light', icon: 'mdi:ceiling-light' }, { entity: 'light.bedlight', name: 'Bedlight', icon: 'mdi:lamp' }] }] },
+        { cards: [{ type: 'demo-room', name: 'Hall and bathroom', temperature: 'climate.bathroom', lights: [
+          { entity: 'light.hall_lamp', name: 'Hall lamp', icon: 'mdi:ceiling-light' }, { entity: 'light.bathroom_lamp', name: 'Bathroom lamp', icon: 'mdi:ceiling-light' }] }] },
+      ] },
+      { title: 'Climate', path: 'climate', icon: 'mdi:thermometer', sections: [{ two: true, cards: [thermo('climate.living_room'), thermo('climate.study'), thermo('climate.bedroom'), thermo('climate.bathroom')] }] },
       { title: 'Vacuum', path: 'vacuum', icon: 'mdi:robot-vacuum', sections: [{ cards: [vacuum] }] },
       { title: 'Music', path: 'music', icon: 'mdi:music', sections: [{ cards: [{ type: 'glass-music-shelf-card', items }] }, { cards: [group] },
         { cards: [{ type: 'glass-music-group-card', name: 'Bedroom', entities: ['media_player.bedroom_speaker'] }] },

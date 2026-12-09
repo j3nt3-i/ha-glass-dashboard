@@ -1,20 +1,18 @@
 // Makes the screenshots in docs/images from demo/phone.html, with headless Chrome (no npm packages needed).
 //
-//   1. From the repository root, serve it:   python3 -m http.server 8000
-//   2. In another terminal:                   node demo/screenshots.mjs [http://localhost:8000]
+//   1. Serve the folder that holds this repository AND a clone of mijn-huis-header side by side (the same layout as
+//      GitHub Pages, so the house drawings come from the same origin and light pictures are detected):
+//        python3 -m http.server 8000          (from the parent folder)
+//   2. In another terminal:
+//        node demo/screenshots.mjs http://localhost:8000/ha-glass-dashboard
 //      (ONLY=<regex> shoots only the files that match, for example ONLY=house-)
 //
-// The overview.jpg and weather.jpg in this repository were made with the house drawings of mijn-huis-header: copy
-// sunny-day, partlycloudy-dusk, lightning-rainy-night, snowy-day, fog-dawn and sunny-night .svg from its hh_prep/
-// folder into demo/house/, then run:
-//   HOUSE_Q='&bgsize=auto%20125%25&bgpos=center%20100%25' \
-//   HERO=page-home.jpg,house-partlycloudy-dusk.jpg,page-vacuum.jpg,page-music.jpg \
-//   WEATHER=house-sunny-day.jpg,house-lightning-rainy-night.jpg,house-snowy-day.jpg,house-fog-dawn.jpg,house-sunny-night.jpg \
-//   node demo/screenshots.mjs
+// Serving just this repository works too (node demo/screenshots.mjs http://localhost:8000); the drawings then come
+// from mijn-huis-header's GitHub Pages, and light (snowy) drawings keep dark cards.
 // Needs Node 22 or newer (built-in WebSocket) and Google Chrome or Chromium. Set CHROME to its path if it is not in
 // the usual place. The aurora is captured with reduced motion, so its blobs sit at their starting positions.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,38 +32,35 @@ const W = 390, H = 844, SCALE = 2;
 const VIEW = `document.querySelector('home-assistant').shadowRoot.querySelector('home-assistant-main').shadowRoot.querySelector('hui-root').shadowRoot.querySelector('#view')`;
 const SECTION = (i) => `(${VIEW}.querySelector('hui-view:not([np-hidden])').shadowRoot.querySelectorAll('hui-section')[${i}])`;
 const SHOTS = [
-  { file: 'page-home.jpg', q: 'mode=page&view=home&hour=10' },
-  { file: 'page-music.jpg', q: 'mode=page&view=music&hour=10' },
-  { file: 'page-vacuum.jpg', q: 'mode=page&view=vacuum&hour=10' },
-  { file: 'page-climate-light.jpg', q: 'mode=page&view=climate&theme=light&hour=10' },
-  { file: 'page-scrolled.jpg', q: 'mode=page&view=home&hour=10', run: `${VIEW}.scrollTop = 330` },
-  { file: 'sheet-low.jpg', q: 'mode=sheet&view=home&hour=19&wx=sunny&temp=12' },
-  { file: 'sheet-high.jpg', q: 'mode=sheet&view=home&hour=19&wx=sunny&temp=12', run: `(() => { const v = ${VIEW}; v.scrollTo({ top: parseFloat(getComputedStyle(v).getPropertyValue('--np-span')) - 1 }); })()` },
+  { file: 'sheet-low.jpg', q: 'mode=sheet&view=home&house=partlycloudy-dusk&wx=partlycloudy&temp=11&hour=19' },
+  { file: 'sheet-high.jpg', q: 'mode=sheet&view=home&house=partlycloudy-dusk&wx=partlycloudy&temp=11&hour=19',
+    run: `(() => { const v = ${VIEW}; v.scrollTo({ top: parseFloat(getComputedStyle(v).getPropertyValue('--np-span')) - 1 }); })()` },
+  { file: 'page-home.jpg', q: 'mode=page&view=home&hour=19' },
+  { file: 'page-scrolled.jpg', q: 'mode=page&view=home&hour=19', run: `${VIEW}.scrollTop = 420` },
+  { file: 'page-music.jpg', q: 'mode=page&view=music&hour=19' },
+  { file: 'page-vacuum.jpg', q: 'mode=page&view=vacuum&hour=19' },
   // close-ups of the cards
-  { file: 'card-thermo.jpg', q: 'mode=page&view=home&hour=10', clip: SECTION(0) },
-  { file: 'card-music.jpg', q: 'mode=page&view=home&hour=10', clip: SECTION(1) },
-  { file: 'card-vacuum.jpg', q: 'mode=page&view=vacuum&hour=10', clip: SECTION(0) },
-  { file: 'card-music-shelf.jpg', q: 'mode=page&view=music&hour=10', clip: SECTION(0) },
+  { file: 'card-thermo.jpg', q: 'mode=page&view=climate&hour=19', clip: SECTION(0) },
+  { file: 'card-music.jpg', q: 'mode=page&view=music&hour=19', clip: SECTION(1) },
+  { file: 'card-vacuum.jpg', q: 'mode=page&view=vacuum&hour=19', clip: SECTION(0) },
+  { file: 'card-music-shelf.jpg', q: 'mode=page&view=music&hour=19', clip: SECTION(0) },
 ];
-// a picture named like <weather>-<dawn|day|dusk|night> (for example rainy-dusk.svg) gets a greeting to match
-function matchName(f) {
-  const m = f.replace(/\.[^.]+$/, '').match(/^([a-z-]+?)-(dawn|day|dusk|night)$/);
+// the house in several kinds of weather (HOUSES=<comma list> to choose others), each with a greeting to match
+const HOUSES = (process.env.HOUSES || 'sunny-day,lightning-rainy-night,snowy-day,fog-dawn,sunny-night').split(',');
+function matchName(slug) {
+  const m = slug.match(/^([a-z-]+?)-(dawn|day|dusk|night)$/);
   if (!m) return '';
   const tod = m[2], wx = { snowsun: 'snowy', sleet: 'snowy-rainy' }[m[1]] || (m[1] === 'sunny' && tod === 'night' ? 'clear-night' : m[1]);
   const temp = /snow|sleet/.test(m[1]) ? -1 : m[1] === 'sunny' && tod === 'day' ? 18 : 9;
   return '&wx=' + wx + '&temp=' + temp + '&hour=' + { dawn: 7, day: 13, dusk: 18, night: 23 }[tod];
 }
-// your own pictures: every .svg/.jpg/.png in demo/house/ (not committed) also gets a sheet-mode shot, house-<name>.jpg
-// (HOUSE_Q adds to their address, for example HOUSE_Q='&bgsize=auto%20125%25&bgpos=center%20100%25')
-try {
-  for (const f of readdirSync(join(ROOT, 'demo', 'house')).filter((n) => /\.(svg|jpe?g|png|webp)$/i.test(n)).sort())
-    SHOTS.push({ file: 'house-' + f.replace(/\.[^.]+$/, '') + '.jpg', q: 'mode=sheet&view=home&background=' + encodeURIComponent('house/' + f) + matchName(f) + (process.env.HOUSE_Q || '') });
-} catch (e) {}
-const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;   // e.g. ONLY=house- to shoot only those
-// composed images: phones side by side. HERO=<comma list> and WEATHER=<comma list> replace the defaults; WEATHER makes
-// weather.jpg (for example from house-*.jpg shots), it is skipped when not set
-const COMPOSE = [{ file: 'overview.jpg', list: (process.env.HERO || 'page-home.jpg,sheet-low.jpg,page-vacuum.jpg,page-music.jpg').split(',') }];
-if (process.env.WEATHER) COMPOSE.push({ file: 'weather.jpg', list: process.env.WEATHER.split(',') });
+for (const h of HOUSES) SHOTS.push({ file: 'house-' + h + '.jpg', q: 'mode=sheet&view=home&house=' + encodeURIComponent(h) + matchName(h) });
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
+// composed images: phones side by side (HERO=<comma list> replaces the overview's phones)
+const COMPOSE = [
+  { file: 'overview.jpg', list: (process.env.HERO || 'sheet-low.jpg,page-home.jpg,page-vacuum.jpg,page-music.jpg').split(',') },
+  { file: 'weather.jpg', list: HOUSES.map((h) => 'house-' + h + '.jpg') },
+];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const profile = mkdtempSync(join(tmpdir(), 'glass-shots-'));

@@ -5,7 +5,7 @@ cards designed to match. Everything is plain JavaScript with no dependencies and
 
 **[Try it in your browser](https://j3nt3-i.github.io/ha-glass-dashboard/demo/playground.html)** · [Website](https://j3nt3-i.github.io/ha-glass-dashboard/)
 
-![Four phones: a glass page with thermostat, music and vacuum cards; the same cards on a sheet over a drawn house at dusk; the vacuum tab; the music tab](docs/images/overview.jpg)
+![Four phones: a home page with scene tiles on a glass sheet over a drawn house at dusk; the same home page as a glass page with rooms and lamps; the vacuum tab; the music tab](docs/images/overview.jpg)
 
 | Component | What it does |
 | --- | --- |
@@ -21,7 +21,7 @@ already have.
 
 | No picture: a glass page | With a picture: a glass sheet |
 | --- | --- |
-| <img src="docs/images/page-home.jpg" width="260" alt="Glass page over a colour backdrop"> <img src="docs/images/page-scrolled.jpg" width="260" alt="The page scrolled, with a frosted header"> | <img src="docs/images/sheet-low.jpg" width="260" alt="The sheet resting low over a drawing"> <img src="docs/images/sheet-high.jpg" width="260" alt="The sheet slid up"> |
+| <img src="docs/images/page-home.jpg" width="260" alt="Glass page with scenes and lamps over a colour backdrop"> <img src="docs/images/page-scrolled.jpg" width="260" alt="The page scrolled, with a frosted header"> | <img src="docs/images/sheet-low.jpg" width="260" alt="The sheet resting low over a drawing of a house"> <img src="docs/images/sheet-high.jpg" width="260" alt="The sheet slid up"> |
 
 ### Your house, in any weather
 
@@ -136,7 +136,7 @@ run `./build.sh` after changing `src/`; `demo/thermo.html` and `demo/vacuum.html
 options are listed at the top of the file), and [`demo/playground.html`](demo/playground.html) puts that phone next to
 a settings panel; both are on the [website](https://j3nt3-i.github.io/ha-glass-dashboard/) too. The screenshots in `docs/images` come from
 [`demo/screenshots.mjs`](demo/screenshots.mjs) (Node 22+ and Chrome; run it while the server above is running).
-`overview.jpg` and `weather.jpg` also use shots of the house drawings; the top of the script has the exact command.
+The house drawings come from mijn-huis-header; serve both repositories side by side for the full effect (the top of the script explains). The scene and lamp tiles on the demo's home page are stand-ins for the Mushroom cards on the author's dashboard ([`demo/stand-in-cards.js`](demo/stand-in-cards.js)).
 
 To publish an update, rebuild, commit and create a GitHub release with a version tag (for example `v1.0.1`). HACS
 then offers versioned updates; without releases it tracks every commit on the default branch.

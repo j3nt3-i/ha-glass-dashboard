@@ -9,251 +9,178 @@
 <style>
   :root {
     color-scheme: dark;
-    --bg: #0b0e14; --panel: rgba(255, 255, 255, 0.06); --panel-2: rgba(255, 255, 255, 0.09); --line: rgba(255, 255, 255, 0.1);
-    --ink: #eef1f5; --ink-2: rgba(238, 241, 245, 0.7); --ink-3: rgba(238, 241, 245, 0.6);
-    --accent: #8b9bff; --accent-ink: #0b0e14; --ok: #3ddbb4;
-    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #0f1115; --field: #23262c; --line: #363a42;
+    --ink: #e8eaed; --ink-2: #b4b8bf; --ink-3: #969ba3;
+    --accent: #8b9bff; --ok: #3ddbb4;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
   html { background: var(--bg); }
-  body { margin: 0; color: var(--ink); font: 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; min-height: 100vh; }
-  .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .aurora i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(100px); opacity: 0.32; }
-  .aurora i:nth-child(1) { background: #4f5bd5; left: -20vmax; top: -25vmax; }
-  .aurora i:nth-child(2) { background: #1fa38a; right: -25vmax; top: 10vmax; opacity: 0.22; }
-  .aurora i:nth-child(3) { background: #9b3fb8; left: 20vmax; bottom: -35vmax; opacity: 0.22; }
+  body { margin: 0; color: var(--ink); font: 14px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
   a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  header.top { display: flex; align-items: center; gap: 16px; padding: 18px 24px; max-width: 1240px; margin: 0 auto; }
-  header.top .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 16px; }
-  header.top .brand svg { width: 28px; height: 28px; }
-  header.top nav { margin-left: auto; display: flex; gap: 18px; font-size: 14px; }
+  header.top { display: flex; align-items: center; gap: 16px; padding: 12px 20px; }
+  header.top .brand { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; white-space: nowrap; }
+  header.top .brand svg { width: 24px; height: 24px; }
+  header.top nav { margin-left: auto; display: flex; gap: 16px; font-size: 13px; }
   header.top nav a { color: var(--ink-2); }
-  header.top nav a[aria-current] { color: var(--ink); }
 
-  main { max-width: 1240px; margin: 0 auto; padding: 0 24px 64px; }
-  .intro h1 { margin: 8px 0 6px; font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -0.02em; line-height: 1.15; }
-  .intro p { margin: 0 0 24px; color: var(--ink-2); max-width: 720px; }
-
-  .stage { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: start; }
-  .phone-col { position: sticky; top: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .phone-box { width: calc(414px * var(--s, 1)); height: calc(868px * var(--s, 1)); }
+  .stage { display: flex; gap: 28px; align-items: flex-start; justify-content: center; padding: 4px 20px 32px; }
+  .phone-box { flex: none; width: calc(414px * var(--s, 1)); height: calc(868px * var(--s, 1)); }
   .phone { width: 414px; height: 868px; transform: scale(var(--s, 1)); transform-origin: 0 0; padding: 12px; border-radius: 56px;
-    background: linear-gradient(160deg, #3a3f4a, #1b1e24); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 30px 80px rgba(0,0,0,.55); }
+    background: #2a2a2a; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
   .phone iframe { display: block; width: 390px; height: 844px; border: 0; border-radius: 44px; background: #111; }
-  .phone-col .hint { font-size: 13px; color: var(--ink-3); text-align: center; max-width: 380px; }
 
-  .controls { display: grid; gap: 16px; min-width: 0; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 20px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); min-width: 0; }
-  .card h2 { margin: 0 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-2); }
-  .card > p { margin: 0 0 14px; font-size: 14px; color: var(--ink-3); }
-  .field { display: grid; gap: 6px; margin-top: 14px; min-width: 0; }
-  .field > span, .field > label { font-size: 13px; color: var(--ink-2); }
-  .seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.25); border: 1px solid var(--line); }
-  .seg button { flex: 1 1 auto; min-width: 0; border: 0; border-radius: 10px; padding: 8px 12px; background: transparent; color: var(--ink-2); font: 600 14px var(--font); cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-  select, input[type="text"], input[type="url"] { width: 100%; min-width: 0; font: 15px var(--font); color: var(--ink); background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; }
-  input[type="range"] { width: 100%; accent-color: var(--accent); }
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 14px; }
-  .toggle { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.2); border: 1px solid var(--line); cursor: pointer; font-size: 14px; }
-  .toggle input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
-  .colors { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .colors input[type="color"] { width: 44px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: none; cursor: pointer; }
-  .verdict { margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: rgba(0,0,0,.28); border: 1px solid var(--line); }
-  .verdict .slug { font: 600 17px var(--mono); color: var(--ok); }
-  .verdict ol { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); font-size: 14px; }
-  .verdict ol li + li { margin-top: 3px; }
-  .verdict code, .card code { font: 13px var(--mono); background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 6px; }
+  .panel { width: 300px; flex: none; display: flex; flex-direction: column; gap: 12px; }
+  .panel h1 { font-size: 18px; margin: 0; }
+  .panel > p { margin: -4px 0 0; color: var(--ink-3); font-size: 12px; line-height: 1.5; }
+  .panel h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 8px 0 -4px; }
+  label.f { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--ink-2); }
+  label.f b { color: var(--ink); font-weight: 600; }
+  select, input[type="url"] { font: 14px var(--font); color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; width: 100%; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  label.c { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  label.c input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+  .colors { display: flex; gap: 6px; }
+  .colors input { width: 34px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; }
+  .verdict { padding: 9px 11px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); font-size: 12px; color: var(--ink-2); }
+  .verdict .slug { font: 600 14px var(--mono); color: var(--ok); }
+  .verdict ol { margin: 6px 0 0; padding-left: 18px; }
+  .verdict code, .hint code, label.f code { font: 11.5px var(--mono); background: rgba(255,255,255,.08); padding: 0 4px; border-radius: 4px; }
+  .hint { font-size: 12px; color: var(--ink-3); line-height: 1.5; margin: 0; }
   .yaml { position: relative; }
-  .yaml pre { margin: 0; padding: 14px 16px; border-radius: 14px; background: rgba(0,0,0,.35); border: 1px solid var(--line); font: 13px/1.6 var(--mono); color: #d7def0; overflow-x: auto; white-space: pre; }
-  .yaml button { position: absolute; top: 8px; right: 8px; }
-  .btn { border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 10px; padding: 7px 12px; font: 600 13px var(--font); cursor: pointer; }
-  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-  .note { font-size: 13px; color: var(--ink-3); margin: 10px 0 0; }
+  .yaml pre { margin: 0; padding: 10px 12px; border-radius: 10px; background: #0a0b0d; border: 1px solid var(--line); font: 12px/1.55 var(--mono); color: #d7def0; overflow-x: auto; white-space: pre; }
+  .yaml button { position: absolute; top: 6px; right: 6px; font: 600 12px var(--font); color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; cursor: pointer; }
+  .links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
   [hidden] { display: none !important; }
 
-  section.anim { margin-top: 48px; }
-  section.anim h2 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
-  section.anim > p { margin: 0 0 16px; color: var(--ink-2); max-width: 760px; }
-  .anim-frame { border-radius: 24px; overflow: hidden; border: 1px solid var(--line); background: #111; }
+  section.anim { max-width: 1240px; margin: 8px auto 0; padding: 0 20px 40px; }
+  section.anim h2 { font-size: 20px; margin: 0 0 6px; }
+  section.anim > p { margin: 0 0 14px; color: var(--ink-2); max-width: 760px; }
+  .anim-frame { border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: #111; }
   .anim-frame iframe { display: block; width: 100%; height: 940px; border: 0; }
-  .anim-cover { display: grid; place-items: center; height: 280px; gap: 12px; text-align: center; color: var(--ink-2); padding: 24px;
-    background: center / cover no-repeat linear-gradient(rgba(11,14,20,.45), rgba(11,14,20,.75)), var(--cover, none); }
+  .anim-cover { display: grid; place-items: center; min-height: 240px; text-align: center; color: var(--ink-2); padding: 24px;
+    background: center / cover no-repeat linear-gradient(rgba(15,17,21,.4), rgba(15,17,21,.75)), var(--cover, none); }
+  .btn { font: 600 14px var(--font); color: #0f1115; background: var(--accent); border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; }
+  footer { padding: 18px 20px 28px; color: var(--ink-3); font-size: 12px; border-top: 1px solid #23262c; }
 
-  footer { max-width: 1240px; margin: 0 auto; padding: 24px; color: var(--ink-3); font-size: 13px; border-top: 1px solid var(--line); }
-
-  @media (max-width: 900px) {
-    .stage { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-    .phone-col { position: static; }
-    header.top { padding: 14px 16px; }
-    main { padding: 0 16px 48px; }
+  @media (max-width: 760px) {
+    .stage { flex-direction: column; align-items: center; gap: 20px; padding: 0 16px 24px; }
+    .panel { width: 100%; max-width: 480px; }
+    header.top { padding: 12px 16px; }
+    header.top nav a.hide-s { display: none; }
+    section.anim { padding: 0 16px 32px; }
     .anim-frame iframe { height: 1500px; }
   }
-  @media (max-width: 520px) { header.top nav a.hide-s { display: none; } header.top .brand { white-space: nowrap; } }
-  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="top">
   <a class="brand" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="16" fill="#7c8cff" fill-opacity=".85"/><path d="M20 34l12-11 12 11v11H20z" fill="#fff"/></svg>Glass Dashboard</a>
   <nav aria-label="Site">
     <a class="hide-s" href="../">Overview</a>
-    <a href="./playground.html" aria-current="page">Playground</a>
     <a class="hide-s" href="https://github.com/j3nt3-i/ha-glass-dashboard#install">Install</a>
     <a href="https://github.com/j3nt3-i/ha-glass-dashboard">GitHub</a>
   </nav>
 </header>
 
-<main>
-  <div class="intro">
+<div class="stage">
+  <div class="phone-box"><div class="phone"><iframe id="phone" title="Glass Dashboard on a phone" src="about:blank"></iframe></div></div>
+
+  <div class="panel">
     <h1>Playground</h1>
-    <p>This is the real glass-sheet and the real cards, running on a stand-in Home Assistant with made-up data. Change the
-      settings and the phone follows; tap the tabs, the thermostats and the cards. The config for your own dashboard is at
-      the bottom.</p>
-  </div>
+    <p>The real glass-sheet and cards on a stand-in Home Assistant. Tap the tabs, the scenes and the lamps; drag the bar on
+      top of the sheet to see the house.</p>
 
-  <div class="stage">
-    <div class="phone-col">
-      <div class="phone-box"><div class="phone"><iframe id="phone" title="Glass Dashboard on a phone" src="about:blank"></iframe></div></div>
-      <p class="hint">Tap the tabs at the bottom. With a picture, drag the bar at the top of the sheet down to see it.
-        <a id="openPhone" href="#" target="_blank" rel="noopener">Open full screen</a></p>
+    <h2>Background</h2>
+    <label class="f">Picture
+      <select id="bg">
+        <option value="house">My house, in any weather</option>
+        <option value="none">No picture (a glass page)</option>
+        <option value="url">Your own picture</option>
+      </select>
+    </label>
+
+    <div id="housePanel">
+      <label class="f"><span>Weather (state of your <code>weather.*</code>)</span><select id="wx"></select></label>
+      <label class="f" style="margin-top:10px"><span>Sun elevation <b id="elevOut"></b></span><input type="range" id="elev" min="-20" max="45" step="1"></label>
+      <label class="f" id="risingField" style="margin-top:6px">The sun is
+        <select id="rising"><option value="1">Rising (morning)</option><option value="0">Setting (evening)</option></select>
+      </label>
+      <label class="f" style="margin-top:10px"><span>Snow on the ground <b id="snowOut"></b></span><input type="range" id="snow" min="0" max="15" step="1"></label>
+      <div class="verdict" aria-live="polite" style="margin-top:10px">Drawing: <span class="slug" id="slug"></span><ol id="why"></ol></div>
     </div>
 
-    <div class="controls">
-      <div class="card">
-        <h2>Background</h2>
-        <p>With a picture, the content sits on a glass sheet you can slide down. Without one, it is a normal scrolling page.</p>
-        <div class="seg" role="group" aria-label="Background" id="bg">
-          <button type="button" data-v="none">No picture</button>
-          <button type="button" data-v="example">Example drawing</button>
-          <button type="button" data-v="house">House + weather</button>
-          <button type="button" data-v="url">Your picture</button>
-        </div>
-
-        <div id="pagePanel">
-          <div class="field"><span>Backdrop behind the page</span>
-            <div class="seg" role="group" aria-label="Backdrop" id="backdrop">
-              <button type="button" data-v="aurora">Aurora</button>
-              <button type="button" data-v="gradient">Gradient</button>
-              <button type="button" data-v="none">Plain</button>
-            </div>
-          </div>
-          <div class="field" id="colorsField"><span>Backdrop colours</span>
-            <div class="row">
-              <label class="toggle"><input type="checkbox" id="ownColors"> Choose my own</label>
-              <div class="colors" id="colors" hidden>
-                <input type="color" value="#5b5bd6" aria-label="Colour 1"><input type="color" value="#1fa38a" aria-label="Colour 2">
-                <input type="color" value="#9b3fb8" aria-label="Colour 3"><input type="color" value="#2a6fdb" aria-label="Colour 4">
-              </div>
-            </div>
-            <p class="note" id="colorsNote">By default the colours come from your theme's primary and accent colour.</p>
-          </div>
-        </div>
-
-        <div id="urlPanel" hidden>
-          <div class="field"><label for="url">Picture address</label>
-            <input type="url" id="url" placeholder="https://… or a gradient: linear-gradient(…)">
-          </div>
-          <p class="note">Any image your browser can load. In Home Assistant you would put it in <code>/config/www/</code> and use <code>/local/…</code>.</p>
-        </div>
-
-        <div id="housePanel" hidden>
-          <p class="note" style="margin-top:14px">One house, drawn in 14 kinds of weather at 4 times of day (56 drawings). The
-            dashboard picks the drawing from Home Assistant's weather, the sun and the snow on the ground, like this:</p>
-          <div class="field"><label for="wx">Weather (the state of your <code>weather.*</code> entity)</label>
-            <select id="wx"></select>
-          </div>
-          <div class="field"><label for="elev">Sun elevation: <b id="elevOut"></b></label>
-            <input type="range" id="elev" min="-20" max="45" step="1" value="-3">
-            <div class="seg" role="group" aria-label="Sun direction" id="rising">
-              <button type="button" data-v="1">Rising (morning)</button>
-              <button type="button" data-v="0">Setting (evening)</button>
-            </div>
-          </div>
-          <div class="field"><label for="snow">Snow on the ground: <b id="snowOut"></b></label>
-            <input type="range" id="snow" min="0" max="15" step="1" value="0">
-          </div>
-          <div class="verdict" aria-live="polite">
-            <div>Drawing: <span class="slug" id="slug"></span></div>
-            <ol id="why"></ol>
-          </div>
+    <div id="pagePanel">
+      <label class="f">Backdrop
+        <select id="backdrop"><option value="aurora">Aurora (drifting colours)</option><option value="gradient">Gradient</option><option value="none">Plain theme colour</option></select>
+      </label>
+      <div id="colorsField" style="margin-top:8px">
+        <label class="c"><input type="checkbox" id="ownColors"> My own colours</label>
+        <div class="colors" id="colors" style="margin-top:6px">
+          <input type="color" aria-label="Colour 1"><input type="color" aria-label="Colour 2"><input type="color" aria-label="Colour 3"><input type="color" aria-label="Colour 4">
         </div>
       </div>
+    </div>
 
-      <div class="card">
-        <h2>Look</h2>
-        <div class="field"><span>Theme</span>
-          <div class="seg" role="group" aria-label="Theme" id="theme">
-            <button type="button" data-v="dark">Dark</button>
-            <button type="button" data-v="light">Light</button>
-          </div>
-        </div>
-        <p class="note">glass-sheet and the thermostat follow the theme; the vacuum and music cards are made for a dark look.</p>
-      </div>
+    <div id="urlPanel">
+      <label class="f">Picture address<input type="url" id="url" placeholder="https://… or linear-gradient(…)"></label>
+      <p class="hint" style="margin-top:6px">In Home Assistant: put it in <code>/config/www/</code> and use <code>/local/…</code>.</p>
+    </div>
 
-      <div class="card">
-        <h2>Greeting</h2>
-        <div class="toggles">
-          <label class="toggle"><input type="checkbox" id="greeting" checked> Greeting</label>
-          <label class="toggle"><input type="checkbox" id="date" checked> Date</label>
-          <label class="toggle"><input type="checkbox" id="weather" checked> Weather</label>
-          <label class="toggle"><input type="checkbox" id="lights" checked> Lights on</label>
-        </div>
-        <div class="field" id="timeField"><span>Time of day</span>
-          <div class="seg" role="group" aria-label="Time of day" id="hour">
-            <button type="button" data-v="">Now</button>
-            <button type="button" data-v="8">Morning</button>
-            <button type="button" data-v="14">Afternoon</button>
-            <button type="button" data-v="19">Evening</button>
-            <button type="button" data-v="2">Night</button>
-          </div>
-        </div>
-        <p class="note" id="timeNote" hidden>With the house, the time and weather in the greeting follow the drawing.</p>
-      </div>
+    <h2>Look</h2>
+    <label class="f">Theme<select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
 
-      <div class="card">
-        <h2>Your config</h2>
-        <p>Paste this at the top of your dashboard's raw configuration (next to <code>views:</code>).</p>
-        <div class="yaml"><pre id="yaml"></pre><button type="button" class="btn" id="copy">Copy</button></div>
-        <p class="note" id="yamlNote"></p>
+    <h2>Greeting</h2>
+    <div class="checks">
+      <label class="c"><input type="checkbox" id="greeting"> Greeting</label>
+      <label class="c"><input type="checkbox" id="date"> Date</label>
+      <label class="c"><input type="checkbox" id="weather"> Weather</label>
+      <label class="c"><input type="checkbox" id="lights"> Lights on</label>
+    </div>
+    <label class="f" id="timeField">Time of day
+      <select id="hour"><option value="">Now</option><option value="8">Morning</option><option value="14">Afternoon</option><option value="19">Evening</option><option value="2">Night</option></select>
+    </label>
+    <p class="hint" id="timeNote">With the house, the greeting's time and weather follow the drawing.</p>
+
+    <h2>Your config</h2>
+    <div class="yaml"><pre id="yaml"></pre><button type="button" id="copy">Copy</button></div>
+    <p class="hint" id="yamlNote"></p>
+
+    <div class="links"><a id="openPhone" href="#" target="_blank" rel="noopener">Open the phone full screen</a><a href="#animated">The house, animated ↓</a></div>
+  </div>
+</div>
+
+<section class="anim" id="animated">
+  <h2>The house, animated</h2>
+  <p>On the real dashboard the drawing moves: rain and snow fall, clouds drift, lightning flickers, the windows light up
+    with the real lamps, the cat sits in the window, notes float out when a speaker plays, and birds, a dog and passers-by
+    come along. This is the test page of <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a>, the
+    script behind it (labels in Dutch).</p>
+  <div class="anim-frame" id="animFrame">
+    <div class="anim-cover" id="animCover">
+      <div>
+        <p style="margin:0 0 12px">Loads about 1 MB of drawings.</p>
+        <button type="button" class="btn" id="animLoad">Show the animated house</button>
+        <p class="hint" style="margin-top:10px"><a href="https://j3nt3-i.github.io/mijn-huis-header/viewer.html" target="_blank" rel="noopener">Or open it in a new tab</a></p>
       </div>
     </div>
   </div>
+</section>
 
-  <section class="anim" id="animated">
-    <h2>The house, animated</h2>
-    <p>On the dashboard this drawing does not stand still: rain and snow fall, clouds drift, lightning flickers, the windows
-      light up with the real lamps, the cat sits in the window, music notes float out when a speaker plays, and birds,
-      a dog and passers-by come along. This is the test page of
-      <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a>, the script behind it (labels in Dutch).</p>
-    <div class="anim-frame" id="animFrame">
-      <div class="anim-cover" id="animCover">
-        <div>
-          <p style="margin:0 0 12px">Loads about 1 MB of drawings.</p>
-          <button type="button" class="btn primary" id="animLoad">Show the animated house</button>
-          <p class="note"><a href="https://j3nt3-i.github.io/mijn-huis-header/viewer.html" target="_blank" rel="noopener">Or open it in a new tab</a></p>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  Glass Dashboard is MIT licensed. The house drawings are from <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a>
-  and are not part of the MIT-licensed code. Not affiliated with Home Assistant.
-</footer>
+<footer>Glass Dashboard is MIT licensed. The house drawings are from <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a>
+  and are not part of the MIT-licensed code. Not affiliated with Home Assistant.</footer>
 
 <script>
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  // the house drawings live in the mijn-huis-header repository's GitHub Pages (same origin once this site is there too)
-  const HOUSE = location.hostname === 'j3nt3-i.github.io' ? '/mijn-huis-header/hh_prep/' : 'https://j3nt3-i.github.io/mijn-huis-header/hh_prep/';
+  // the house drawings live on the mijn-huis-header repository's GitHub Pages (same origin when served side by side)
+  const HOUSE = location.pathname.startsWith('/ha-glass-dashboard/') ? '/mijn-huis-header/hh_prep/' : 'https://j3nt3-i.github.io/mijn-huis-header/hh_prep/';
   const WEATHER = [
     ['sunny', 'Sunny'], ['clear-night', 'Clear night'], ['partlycloudy', 'Partly cloudy'], ['cloudy', 'Cloudy'], ['fog', 'Fog'],
     ['rainy', 'Rainy'], ['pouring', 'Pouring'], ['lightning', 'Lightning'], ['lightning-rainy', 'Lightning and rain'],
@@ -265,30 +192,29 @@
   function pickDrawing(st) {
     const why = [];
     let tod;
-    if (st.elev < -6) { tod = 'night'; why.push('The sun is ' + st.elev + '°, below −6°: <code>night</code>.'); }
-    else if (st.elev > 6) { tod = 'day'; why.push('The sun is ' + st.elev + '°, above 6°: <code>day</code>.'); }
-    else { tod = st.rising ? 'dawn' : 'dusk'; why.push('The sun is ' + st.elev + '°, between −6° and 6° and ' + (st.rising ? 'rising' : 'setting') + ': <code>' + tod + '</code>.'); }
+    if (st.elev < -6) { tod = 'night'; why.push('Sun at ' + st.elev + '°, below −6°: <code>night</code>'); }
+    else if (st.elev > 6) { tod = 'day'; why.push('Sun at ' + st.elev + '°, above 6°: <code>day</code>'); }
+    else { tod = st.rising ? 'dawn' : 'dusk'; why.push('Sun at ' + st.elev + '°, ' + (st.rising ? 'rising' : 'setting') + ' between −6° and 6°: <code>' + tod + '</code>'); }
     let wx = st.wx;
     const alias = { 'clear-night': 'sunny', hail: 'snowy-rainy', exceptional: 'cloudy' };
-    if (alias[wx]) { why.push('There is no separate drawing for ' + NAMES[wx].toLowerCase() + ', so it uses <code>' + alias[wx] + '</code>.'); wx = alias[wx]; }
-    else why.push('Weather <code>' + wx + '</code>.');
+    if (alias[wx]) { why.push('No own drawing for ' + NAMES[wx].toLowerCase() + ': <code>' + alias[wx] + '</code>'); wx = alias[wx]; }
+    else why.push('Weather <code>' + wx + '</code>');
     if (st.snow >= 1) {
-      if (['sunny', 'partlycloudy', 'windy'].includes(wx)) { why.push(st.snow + ' cm of snow on the ground under a dry sky: <code>snowsun</code> (sun on the snow).'); wx = 'snowsun'; }
-      else if (wx === 'snowy-rainy') { why.push(st.snow + ' cm of snow on the ground: sleet onto snow, <code>sleet</code>.'); wx = 'sleet'; }
-      else why.push(st.snow + ' cm of snow, but this weather has its own look.');
-    } else why.push('No snow on the ground.');
+      if (['sunny', 'partlycloudy', 'windy'].includes(wx)) { why.push(st.snow + ' cm of snow under a dry sky: <code>snowsun</code>'); wx = 'snowsun'; }
+      else if (wx === 'snowy-rainy') { why.push(st.snow + ' cm of snow: sleet onto snow, <code>sleet</code>'); wx = 'sleet'; }
+      else why.push(st.snow + ' cm of snow, but this weather has its own look');
+    }
     return { slug: wx + '-' + tod, tod, wx, why };
   }
   const HOUR_OF = { dawn: 7, day: 13, dusk: 19, night: 23 };
 
-  // ---- state (kept in the address, so a link shows the same) ----
-  const DEFAULT = { bg: 'none', backdrop: 'aurora', own: false, colors: ['#5b5bd6', '#1fa38a', '#9b3fb8', '#2a6fdb'], url: '',
-    wx: 'rainy', elev: -3, rising: false, snow: 0, theme: 'dark', greeting: true, date: true, weather: true, lights: true, hour: '' };
-  const st = Object.assign({}, DEFAULT);
-  // (only known values are taken from the address: it is pasted into the page)
-  const ALLOWED = { bg: ['none', 'example', 'house', 'url'], backdrop: ['aurora', 'gradient', 'none'], theme: ['dark', 'light'],
+  // ---- state (kept in the address, so a link shows the same; only known values are taken from it) ----
+  const DEFAULT = { bg: 'house', backdrop: 'aurora', own: false, colors: ['#5b5bd6', '#1fa38a', '#9b3fb8', '#2a6fdb'], url: '',
+    wx: 'partlycloudy', elev: -3, rising: false, snow: 0, theme: 'dark', greeting: true, date: true, weather: true, lights: true, hour: '' };
+  const ALLOWED = { bg: ['none', 'house', 'url'], backdrop: ['aurora', 'gradient', 'none'], theme: ['dark', 'light'],
     hour: ['', '8', '14', '19', '2'], wx: WEATHER.map((w) => w[0]) };
   const clamp = (n, a, b) => Math.min(b, Math.max(a, Math.round(n)));
+  const st = Object.assign({}, DEFAULT, { colors: DEFAULT.colors.slice() });
   try {
     const h = new URLSearchParams(location.hash.slice(1));
     for (const k of Object.keys(DEFAULT)) if (h.has(k)) {
@@ -309,9 +235,8 @@
 
   // ---- what the phone gets ----
   const mode = () => (st.bg === 'none' ? 'page' : 'sheet');
-  const picture = () => st.bg === 'example' ? new URL('backdrop.svg', location.href).href
-    : st.bg === 'house' ? new URL(HOUSE + pickDrawing(st).slug + '.svg', location.href).href
-    : st.bg === 'url' ? (st.url.trim() || new URL('backdrop.svg', location.href).href) : null;
+  const houseUrl = () => new URL(HOUSE + pickDrawing(st).slug + '.svg', location.href).href;
+  const ownUrl = () => st.url.trim() || 'linear-gradient(180deg, #6aa0d8, #f0d9a0 60%, #4a7a3a)';
   const greetFor = () => {
     if (st.bg === 'house') {
       const p = pickDrawing(st);
@@ -321,14 +246,14 @@
     return { wx: 'partlycloudy', temp: 7.4, hour: st.hour };
   };
   const glassOptions = () => {
-    const m = mode(), pic = picture();
+    const page = mode() === 'page', house = st.bg === 'house';
     return {
-      mode: m === 'page' ? 'page' : null,
-      background: pic,
-      background_size: st.bg === 'house' ? 'auto 125%' : null,
-      background_position: st.bg === 'house' ? 'center 100%' : null,
-      backdrop: m === 'page' ? st.backdrop : null,
-      backdrop_colors: m === 'page' && st.own && st.backdrop !== 'none' ? st.colors.slice() : null,
+      mode: page ? 'page' : null,
+      background: page ? null : house ? houseUrl() : ownUrl(),
+      background_size: house ? '100% auto' : null,
+      background_position: house ? 'center calc(env(safe-area-inset-top) - 33vw)' : null,
+      backdrop: page ? st.backdrop : null,
+      backdrop_colors: page && st.own && st.backdrop !== 'none' ? st.colors.slice() : null,
       greeting: st.greeting ? null : false,
       show_date: st.date ? null : false,
       weather_entity: st.weather ? null : 'none',
@@ -337,8 +262,8 @@
   };
   const phoneQuery = () => {
     const q = new URLSearchParams({ mode: mode(), view: 'home', theme: st.theme });
-    if (mode() === 'sheet') q.set('background', picture());
-    if (st.bg === 'house') { q.set('bgsize', 'auto 125%'); q.set('bgpos', 'center 100%'); }
+    if (st.bg === 'house') q.set('house', pickDrawing(st).slug);
+    if (st.bg === 'url') q.set('background', ownUrl());
     const g = greetFor(); q.set('wx', g.wx); q.set('temp', g.temp); if (g.hour !== '' && g.hour != null) q.set('hour', g.hour);
     if (mode() === 'page') { q.set('backdrop', st.backdrop); if (st.own) q.set('colors', st.colors.join(',')); }
     if (!st.greeting) q.set('greeting', '0'); if (!st.date) q.set('date', '0'); if (!st.weather) q.set('weather', '0'); if (!st.lights) q.set('lights', '0');
@@ -363,11 +288,10 @@
   const yamlStr = (v) => /^[\w./-]+$/.test(v) ? v : JSON.stringify(v);
   const renderYaml = () => {
     const o = glassOptions(), lines = [];
-    if (st.bg === 'example') lines.push('  background: /local/my-drawing.svg      # your picture in /config/www/');
-    else if (st.bg === 'house') {
-      lines.push('  background: /local/house-' + pickDrawing(st).slug + '.svg   # see the note below');
-      lines.push('  background_size: auto 125%');
-      lines.push('  background_position: center 100%');
+    if (st.bg === 'house') {
+      lines.push('  background: /local/house.svg     # your drawing, as wide as the screen');
+      lines.push('  background_size: 100% auto');
+      lines.push('  background_position: center calc(env(safe-area-inset-top) - 33vw)');
     } else if (st.bg === 'url') lines.push('  background: ' + yamlStr(st.url.trim() || '/local/my-picture.jpg'));
     else {
       if (st.backdrop !== 'aurora') lines.push('  backdrop: ' + st.backdrop);
@@ -379,31 +303,28 @@
     if (st.greeting && !st.lights) lines.push('  show_lights: false');
     $('yaml').textContent = lines.length ? 'glass_sheet:\n' + lines.join('\n') : 'glass_sheet: true';
     $('yamlNote').innerHTML = st.bg === 'house'
-      ? 'A fixed picture is one line. The drawing that changes with the weather comes from a small script that writes the picture\'s address to <code>localStorage</code> (<code>np-house-last</code>); see the <a href="https://github.com/j3nt3-i/ha-glass-dashboard/blob/main/docs/glass-sheet.md">glass-sheet docs</a> and mijn-huis-header.'
+      ? 'A drawing that changes with the weather comes from a small script that writes its address to <code>localStorage</code> (<code>np-house-last</code>), see the <a href="https://github.com/j3nt3-i/ha-glass-dashboard/blob/main/docs/glass-sheet.md">docs</a>.'
       : st.theme === 'light' ? 'The light look comes from your Home Assistant theme, not from this config.' : '';
   };
 
   // ---- the controls ----
-  const segs = { bg: 'bg', backdrop: 'backdrop', theme: 'theme', hour: 'hour', rising: 'rising' };
-  const paintSegs = () => {
-    for (const [k, id] of Object.entries(segs)) for (const b of $(id).children) b.setAttribute('aria-pressed', String(b.dataset.v === String(k === 'rising' ? (st.rising ? 1 : 0) : st[k])));
-  };
-  for (const [k, id] of Object.entries(segs)) $(id).addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    st[k] = k === 'rising' ? b.dataset.v === '1' : b.dataset.v;
-    update();
-  });
   $('wx').innerHTML = WEATHER.map(([v, n]) => '<option value="' + v + '">' + n + '</option>').join('');
-  $('wx').addEventListener('change', () => { st.wx = $('wx').value; update(); });
-  $('elev').addEventListener('input', () => { st.elev = Number($('elev').value); update(); });
-  $('snow').addEventListener('input', () => { st.snow = Number($('snow').value); update(); });
-  $('url').addEventListener('change', () => { st.url = $('url').value; update(); });
-  $('ownColors').addEventListener('change', () => { st.own = $('ownColors').checked; update(); });
+  const bind = (id, ev, fn) => $(id).addEventListener(ev, () => { fn($(id)); update(); });
+  bind('bg', 'change', (e) => { st.bg = e.value; });
+  bind('wx', 'change', (e) => { st.wx = e.value; });
+  bind('elev', 'input', (e) => { st.elev = Number(e.value); });
+  bind('rising', 'change', (e) => { st.rising = e.value === '1'; });
+  bind('snow', 'input', (e) => { st.snow = Number(e.value); });
+  bind('backdrop', 'change', (e) => { st.backdrop = e.value; });
+  bind('ownColors', 'change', (e) => { st.own = e.checked; });
+  bind('url', 'change', (e) => { st.url = e.value; });
+  bind('theme', 'change', (e) => { st.theme = e.value; });
+  bind('hour', 'change', (e) => { st.hour = e.value; });
+  for (const k of ['greeting', 'date', 'weather', 'lights']) bind(k, 'change', (e) => { st[k] = e.checked; });
   [...$('colors').querySelectorAll('input')].forEach((inp, i) => inp.addEventListener('input', () => { st.colors[i] = inp.value; update(); }));
-  for (const k of ['greeting', 'date', 'weather', 'lights']) $(k).addEventListener('change', () => { st[k] = $(k).checked; update(); });
   $('copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('yaml').textContent); $('copy').textContent = 'Copied'; }
-    catch (e) { $('copy').textContent = 'Select and copy'; }
+    catch (e) { $('copy').textContent = 'Select it'; }
     setTimeout(() => { $('copy').textContent = 'Copy'; }, 1600);
   });
   $('animLoad').addEventListener('click', () => {
@@ -412,17 +333,16 @@
 
   let t = 0;
   function update() {
-    paintSegs();
     const house = st.bg === 'house', page = st.bg === 'none';
-    $('pagePanel').hidden = !page; $('housePanel').hidden = !house; $('urlPanel').hidden = st.bg !== 'url';
-    $('colorsField').hidden = st.backdrop === 'none';
-    $('colors').hidden = !st.own; $('ownColors').checked = st.own;
-    $('colorsNote').hidden = st.own;
-    [...$('colors').querySelectorAll('input')].forEach((inp, i) => { if (inp.value !== st.colors[i]) inp.value = st.colors[i]; });
-    $('wx').value = st.wx; $('elev').value = st.elev; $('snow').value = st.snow; $('url').value = st.url;
+    $('bg').value = st.bg; $('housePanel').hidden = !house; $('pagePanel').hidden = !page; $('urlPanel').hidden = st.bg !== 'url';
+    $('wx').value = st.wx; $('elev').value = st.elev; $('snow').value = st.snow; $('rising').value = st.rising ? '1' : '0';
     $('elevOut').textContent = (st.elev > 0 ? '+' : '') + st.elev + '°';
     $('snowOut').textContent = st.snow + ' cm';
-    $('rising').hidden = st.elev < -6 || st.elev > 6;
+    $('risingField').hidden = st.elev < -6 || st.elev > 6;
+    $('backdrop').value = st.backdrop; $('colorsField').hidden = st.backdrop === 'none';
+    $('ownColors').checked = st.own; $('colors').hidden = !st.own;
+    [...$('colors').querySelectorAll('input')].forEach((inp, i) => { if (inp.value !== st.colors[i]) inp.value = st.colors[i]; });
+    $('url').value = st.url; $('theme').value = st.theme; $('hour').value = st.hour;
     for (const k of ['greeting', 'date', 'weather', 'lights']) $(k).checked = st[k];
     for (const k of ['date', 'weather', 'lights']) $(k).disabled = !st.greeting;
     $('timeField').hidden = house; $('timeNote').hidden = !house;
@@ -430,21 +350,20 @@
       const p = pickDrawing(st);
       $('slug').textContent = p.slug;
       $('why').innerHTML = p.why.map((w) => '<li>' + w + '</li>').join('');
-      document.querySelector('.anim-cover').style.setProperty('--cover', 'url("' + HOUSE + p.slug + '.svg")');
+      $('animCover').style.setProperty('--cover', 'url("' + HOUSE + p.slug + '.svg")');
     }
     renderYaml(); saveHash();
     clearTimeout(t); t = setTimeout(sync, 60);   // (sliders: one update per pause)
   }
 
-  // the phone scales down to fit the window
+  // the phone scales down to fit the window (on a phone it stays clearly smaller, so the page can still be scrolled)
   const fit = () => {
-    const narrow = innerWidth <= 900;
-    // (on a phone the demo stays clearly smaller than the screen, so there is room around it to scroll the page)
-    const s = narrow ? Math.min(1, (innerWidth - 72) / 414, (innerHeight * 0.72) / 868) : Math.min(1, (innerHeight - 40) / 868);
+    const narrow = innerWidth <= 760;
+    const s = narrow ? Math.min(1, (innerWidth - 72) / 414, (innerHeight * 0.72) / 868) : Math.min(1, (innerHeight - 70) / 868);
     document.documentElement.style.setProperty('--s', Math.max(0.5, s).toFixed(3));
   };
   addEventListener('resize', fit); fit();
-  document.querySelector('.anim-cover').style.setProperty('--cover', 'url("' + HOUSE + 'rainy-dusk.svg")');
+  $('animCover').style.setProperty('--cover', 'url("' + HOUSE + 'rainy-dusk.svg")');
   update();
   // ?animated=1 (the "See it animated" link): open the animated house right away
   if (new URLSearchParams(location.search).get('animated') === '1') { $('animLoad').click(); setTimeout(() => $('animated').scrollIntoView(), 300); }
