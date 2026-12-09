@@ -3,15 +3,32 @@
 A phone-first, app-like look for Home Assistant: a bottom tab bar, content on frosted glass, and a handful of custom
 cards designed to match. Everything is plain JavaScript with no dependencies and no build step.
 
+**[Try it in your browser](https://j3nt3-i.github.io/ha-glass-dashboard/demo/playground.html)** · [Website](https://j3nt3-i.github.io/ha-glass-dashboard/)
+
+![Four phones: a glass page with thermostat, music and vacuum cards; the same cards on a sheet over a drawn house at dusk; the vacuum tab; the music tab](docs/images/overview.jpg)
+
 | Component | What it does |
 | --- | --- |
-| [**glass-sheet**](docs/glass-sheet.md) | Turns one dashboard into an app-like screen: a bottom tab bar from your views, a greeting with date, weather and lights on, and the content on frosted glass with native iOS scrolling and bounce. With your own background picture, the content sits on a glass **sheet** you can slide down to see the picture. Without one, it becomes a scrolling glass **page** over a slowly drifting colour backdrop made from your theme. |
+| [**glass-sheet**](docs/glass-sheet.md) | Turns one dashboard into an app-like screen: a bottom tab bar from your views, a greeting with date, weather and lights on, and the content on frosted glass with native iOS scrolling and bounce. With your own background picture, the content sits on a glass **sheet** you can slide down to see the picture. Without one, it is a normal scrolling **page** (no sheet, no handle) with glass cards over a slowly drifting colour backdrop made from your theme. |
 | [**glass-vacuum-card**](docs/glass-vacuum-card.md) | A robot vacuum card in the style of the vendor apps: battery and status, the live map while it cleans, room picking, suction and mode, and which rooms it is cleaning right now. Works out of the box with the Home Assistant Roborock integration. |
 | [**glass-music-cards**](docs/glass-music-cards.md) | Three cards for Cast speakers (and optionally Spotify): a Sonos-style card per group of speakers with one volume slider that keeps their differences, a shelf of radio stations and playlists to start, and a mini player that sits above the tab bar. |
 | [**glass-thermo-card**](docs/glass-thermo-card.md) | A simple thermostat tile: room temperature, a big target between − and +, and a soft tint while it heats or cools. |
 
 You can use the cards on any dashboard; they don't need glass-sheet. glass-sheet also works with the cards you
 already have.
+
+### Page or sheet
+
+| No picture: a glass page | With a picture: a glass sheet |
+| --- | --- |
+| <img src="docs/images/page-home.jpg" width="260" alt="Glass page over a colour backdrop"> <img src="docs/images/page-scrolled.jpg" width="260" alt="The page scrolled, with a frosted header"> | <img src="docs/images/sheet-low.jpg" width="260" alt="The sheet resting low over a drawing"> <img src="docs/images/sheet-high.jpg" width="260" alt="The sheet slid up"> |
+
+### Your house, in any weather
+
+The picture can follow the weather. Here a script picks one of 56 drawings of a house from Home Assistant's weather,
+the sun and the snow on the ground ([try it](https://j3nt3-i.github.io/ha-glass-dashboard/demo/playground.html#bg=house)):
+
+![The same house in sun, a thunderstorm, snow, fog and a clear night, behind the glass sheet](docs/images/weather.jpg)
 
 ## Requirements
 
@@ -115,9 +132,17 @@ python3 -m http.server 8000
 Then open `http://localhost:8000/demo/`. [`demo/index.html`](demo/index.html) shows every card from the bundle, so
 run `./build.sh` after changing `src/`; `demo/thermo.html` and `demo/vacuum.html` load the single files from `src/`.
 
+[`demo/phone.html`](demo/phone.html) runs glass-sheet itself with the cards on a stand-in Home Assistant dashboard (its
+options are listed at the top of the file), and [`demo/playground.html`](demo/playground.html) puts that phone next to
+a settings panel; both are on the [website](https://j3nt3-i.github.io/ha-glass-dashboard/) too. The screenshots in `docs/images` come from
+[`demo/screenshots.mjs`](demo/screenshots.mjs) (Node 22+ and Chrome; run it while the server above is running).
+`overview.jpg` and `weather.jpg` also use shots of the house drawings; the top of the script has the exact command.
+
 To publish an update, rebuild, commit and create a GitHub release with a version tag (for example `v1.0.1`). HACS
 then offers versioned updates; without releases it tracks every commit on the default branch.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The house drawings, as seen in `docs/images/overview.jpg`, `docs/images/weather.jpg` and the
+playground, come from [mijn-huis-header](https://github.com/j3nt3-i/mijn-huis-header) and are not covered by this
+license.

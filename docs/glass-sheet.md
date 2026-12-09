@@ -1,5 +1,9 @@
 # glass-sheet
 
+<img src="images/page-home.jpg" width="240" alt="Page mode: a glass page over a colour backdrop"> <img src="images/sheet-low.jpg" width="240" alt="Sheet mode: the sheet resting low over a picture"> <img src="images/sheet-high.jpg" width="240" alt="Sheet mode: the sheet slid up">
+
+Try every option in the [playground](https://j3nt3-i.github.io/ha-glass-dashboard/demo/playground.html): it builds the config for you.
+
 A phone-first layout for a Home Assistant dashboard. `glass-sheet.js` turns one Lovelace dashboard into an app-like
 screen:
 
@@ -14,7 +18,7 @@ It has two modes:
 | Mode | When | What you get |
 | --- | --- | --- |
 | `sheet` | default when a background picture is set | The picture is a fixed background (like the map in a maps app). The content sits on a glass sheet that rests **low** (picture visible) or **high** (a strip of the picture stays above it). Drag the sheet by its handle; let go halfway and it goes all the way. |
-| `page` | default without a picture | No sliding sheet. The content is a normal scrolling page on frosted glass, below the greeting, over a slowly drifting colour backdrop made from your theme colours. |
+| `page` | default without a picture | No sheet and no handle: a normal page. The greeting is its big title and scrolls away with it, the cards are glass over a slowly drifting colour backdrop made from your theme colours, and the header turns to frosted glass once you scroll. |
 
 It is a plain JavaScript module with no dependencies. It does not add a card: it restyles the dashboard it is enabled
 on and leaves every other dashboard alone.
@@ -150,9 +154,11 @@ the background, so switching tabs is instant. The browser's back button works as
 
 ## Page mode
 
-- The content starts below the greeting (or right below the header when `greeting: false`) and scrolls under a soft,
-  frosted top edge. There is no handle and nothing to drag.
-- Text and cards follow your theme, in light and dark mode. Cards are drawn semi-transparent on the glass.
+- It is a normal page, not a sheet: there is no glass panel, no handle and nothing to drag. The whole screen scrolls.
+- The greeting is the page's big title and scrolls away with the content (or the cards start right below the header
+  when `greeting: false`). Once the page scrolls under the header, the header turns to frosted glass.
+- Text and cards follow your theme, in light and dark mode. Cards are drawn semi-transparent, so the backdrop glows
+  through them.
 - The `aurora` backdrop is four large soft blobs that drift very slowly. They only move with `transform`, so the GPU
   handles them cheaply, and they stand still when the device asks for reduced motion.
 - You can still set a `background` picture with `mode: page`. It then replaces the backdrop.

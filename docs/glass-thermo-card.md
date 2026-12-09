@@ -1,5 +1,7 @@
 # Glass Thermostat Card
 
+<img src="images/card-thermo.jpg" width="360" alt="Two thermostat tiles: heating to 21.5 degrees and idle at 19">
+
 A thermostat tile that does one thing well: show the room temperature and let you nudge the target up or down.
 
 - A round badge with the current room temperature, next to the room name and what the thermostat is doing

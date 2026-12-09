@@ -1,5 +1,7 @@
 # Glass music cards
 
+<img src="images/card-music.jpg" width="320" alt="A group card for the Downstairs speakers"> <img src="images/card-music-shelf.jpg" width="320" alt="A shelf of radio stations and playlists">
+
 Three Lovelace cards for Google Cast speakers, with optional Spotify support through Spotcast. They are all in one
 file, `src/glass-music-cards.js`.
 

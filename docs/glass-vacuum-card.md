@@ -1,5 +1,7 @@
 # Glass Vacuum Card
 
+<img src="images/card-vacuum.jpg" width="320" alt="The vacuum card: battery, bin and status, the robot, and Clean and Dock buttons">
+
 A robot vacuum card for Home Assistant, modelled on the Roborock app.
 
 - **Idle:** battery, bin and status tiles, with a top-down picture of the robot. A green LED pulses while it charges.

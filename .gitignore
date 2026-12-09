@@ -1,3 +1,5 @@
 .DS_Store
 .claude/
 node_modules/
+demo/house/
+docs/images/house-*.jpg

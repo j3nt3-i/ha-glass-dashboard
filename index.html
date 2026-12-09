@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass Dashboard for Home Assistant</title>
+<meta name="description" content="A phone-first, app-like look for Home Assistant: a bottom tab bar, content on frosted glass, and custom cards for your thermostat, robot vacuum and speakers.">
+<meta property="og:title" content="Glass Dashboard for Home Assistant">
+<meta property="og:description" content="Bottom tabs, frosted glass, your house in any weather, and cards for thermostat, vacuum and music.">
+<meta property="og:image" content="https://j3nt3-i.github.io/ha-glass-dashboard/docs/images/overview.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='16' fill='%237c8cff' fill-opacity='.85'/%3E%3Cpath d='M20 34l12-11 12 11v11H20z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0e14; --panel: rgba(255, 255, 255, 0.06); --line: rgba(255, 255, 255, 0.1);
+    --ink: #eef1f5; --ink-2: rgba(238, 241, 245, 0.7); --ink-3: rgba(238, 241, 245, 0.6);
+    --accent: #8b9bff; --accent-ink: #0b0e14;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); scroll-behavior: smooth; }
+  body { margin: 0; color: var(--ink); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .aurora i { position: absolute; width: 65vmax; height: 65vmax; border-radius: 50%; filter: blur(110px); opacity: 0.34; animation: drift 40s ease-in-out infinite alternate; }
+  .aurora i:nth-child(1) { background: #4f5bd5; left: -22vmax; top: -30vmax; }
+  .aurora i:nth-child(2) { background: #1fa38a; right: -28vmax; top: 5vmax; opacity: 0.22; animation-duration: 52s; }
+  .aurora i:nth-child(3) { background: #9b3fb8; left: 15vmax; bottom: -40vmax; opacity: 0.24; animation-duration: 60s; }
+  @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .aurora i { animation: none; } html { scroll-behavior: auto; } }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  img { max-width: 100%; height: auto; display: block; }
+
+  header.top { display: flex; align-items: center; gap: 16px; padding: 18px 24px; max-width: 1200px; margin: 0 auto; }
+  header.top .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; }
+  header.top .brand svg { width: 28px; height: 28px; }
+  header.top nav { margin-left: auto; display: flex; gap: 20px; font-size: 14px; }
+  header.top nav a { color: var(--ink-2); }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .hero { text-align: center; padding: 48px 0 24px; }
+  .hero .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2);
+    padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+  .hero h1 { margin: 18px auto 14px; font-size: clamp(34px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.03em; max-width: 900px; }
+  .hero h1 em { font-style: normal; background: linear-gradient(90deg, #a8b4ff, #7de3c8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { margin: 0 auto; max-width: 640px; color: var(--ink-2); font-size: 18px; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 28px 0 0; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 14px; font-weight: 600; font-size: 15px; border: 1px solid var(--line); color: var(--ink); background: var(--panel); }
+  .btn:hover { text-decoration: none; background: rgba(255,255,255,.1); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .btn.primary:hover { background: #a3b0ff; }
+  .shot-hero { margin: 44px auto 0; border-radius: 28px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 120px rgba(0,0,0,.5); }
+
+  section { padding: 88px 0 0; }
+  section > .wrap > h2, .split h2 { font-size: clamp(26px, 3.6vw, 40px); line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 12px; }
+  .lead { color: var(--ink-2); font-size: 17px; max-width: 680px; margin: 0 0 28px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
+  .split.rev { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .split.rev .text { order: 2; }
+  .phones { display: flex; gap: 18px; justify-content: center; }
+  .phones img { width: min(260px, 46%); border-radius: 30px; border: 1px solid var(--line); box-shadow: 0 24px 70px rgba(0,0,0,.45); }
+  .phones img:nth-child(2) { margin-top: 48px; }
+  ul.points { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+  ul.points li { padding-left: 28px; position: relative; color: var(--ink-2); }
+  ul.points li::before { content: ""; position: absolute; left: 4px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #a8b4ff, #7de3c8); }
+  ul.points b { color: var(--ink); font-weight: 600; }
+  .wide { border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,.45); }
+  .caption { color: var(--ink-3); font-size: 14px; margin-top: 12px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 14px 14px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tile img { border-radius: 16px; width: 100%; }
+  .tile h3 { margin: 4px 6px 0; font-size: 18px; }
+  .tile p { margin: 0 6px; color: var(--ink-2); font-size: 15px; }
+  .tile code { font: 13px var(--mono); color: var(--ink-3); margin: 0 6px; }
+
+  .install { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px; min-width: 0; }
+  .step h3 { margin: 0 0 8px; font-size: 17px; }
+  .step p, .step li { color: var(--ink-2); font-size: 15px; }
+  .step ol { padding-left: 20px; margin: 0; }
+  pre { margin: 12px 0 0; padding: 14px 16px; border-radius: 14px; background: rgba(0,0,0,.35); border: 1px solid var(--line); font: 13px/1.6 var(--mono); color: #d7def0; overflow-x: auto; }
+  code { font-family: var(--mono); font-size: .9em; }
+  p code, li code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 6px; }
+
+  footer { margin-top: 96px; border-top: 1px solid var(--line); }
+  footer .wrap { padding: 24px; color: var(--ink-3); font-size: 14px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
+
+  @media (max-width: 860px) {
+    .split, .split.rev { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .split.rev .text { order: 0; }
+    .cards, .install { grid-template-columns: minmax(0, 1fr); }
+    section { padding-top: 64px; }
+    header.top { padding: 14px 16px; }
+    header.top nav { gap: 14px; }
+    .wrap { padding: 0 16px; }
+    .hero { padding-top: 28px; }
+  }
+  @media (max-width: 520px) { header.top nav a.hide-s { display: none; } header.top .brand { white-space: nowrap; } }
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="16" fill="#7c8cff" fill-opacity=".85"/><path d="M20 34l12-11 12 11v11H20z" fill="#fff"/></svg>Glass Dashboard</a>
+  <nav aria-label="Site">
+    <a href="demo/playground.html">Playground</a>
+    <a class="hide-s" href="#install">Install</a>
+    <a href="https://github.com/j3nt3-i/ha-glass-dashboard">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <span class="eyebrow">For Home Assistant</span>
+    <h1>Your home, on <em>frosted glass</em></h1>
+    <p>A phone-first look for your dashboard: tabs at the bottom, content on glass, a greeting that knows the weather, and
+      cards for your thermostat, robot vacuum and speakers. Plain JavaScript, no dependencies.</p>
+    <div class="cta">
+      <a class="btn primary" href="demo/playground.html">Try it in your browser</a>
+      <a class="btn" href="https://github.com/j3nt3-i/ha-glass-dashboard#install">Install with HACS</a>
+    </div>
+    <div class="shot-hero"><img src="docs/images/overview.jpg" width="2586" height="1386" alt="Four phone screens: a glass page with thermostat, music and vacuum cards; the same cards on a sheet over an illustrated house at dusk; the vacuum tab; the music tab with radio stations and a mini player."></div>
+  </div>
+
+  <section id="layouts">
+    <div class="wrap split">
+      <div class="text">
+        <h2>A page when you want one</h2>
+        <p class="lead">Without a picture, your dashboard becomes a normal scrolling page. The greeting is its big title,
+          the cards are glass over a slow, soft colour backdrop made from your theme, and the header turns to frosted
+          glass as you scroll.</p>
+        <ul class="points">
+          <li><b>Tabs at the bottom</b>, made from your views, right under your thumb.</li>
+          <li><b>Native scrolling</b> with the iOS bounce, without the app's pull-to-refresh getting in the way.</li>
+          <li><b>Follows your theme</b>, in light and dark.</li>
+        </ul>
+      </div>
+      <div class="phones">
+        <img src="docs/images/page-home.jpg" width="780" height="1688" loading="lazy" alt="Glass page with a greeting, two thermostats, a music card and the vacuum card over a colourful backdrop.">
+        <img src="docs/images/page-scrolled.jpg" width="780" height="1688" loading="lazy" alt="The same page scrolled: the header has turned into frosted glass.">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split rev">
+      <div class="text">
+        <h2>A sheet over your own picture</h2>
+        <p class="lead">Give it a picture, a photo of your garden or a drawing of your house, and the content moves onto a
+          glass sheet. It rests low so you see the picture, and slides up when you need everything.</p>
+        <ul class="points">
+          <li><b>Drag the handle</b> to lower the sheet; a scroll in the content never pulls it down by accident.</li>
+          <li><b>Light pictures</b>, like snow, turn the cards into light glass with dark text.</li>
+          <li><b>One line of config:</b> <code>glass_sheet: { background: /local/house.jpg }</code></li>
+        </ul>
+      </div>
+      <div class="phones">
+        <img src="docs/images/sheet-low.jpg" width="780" height="1688" loading="lazy" alt="The sheet resting low over a drawing of a house at dusk, showing two thermostats.">
+        <img src="docs/images/sheet-high.jpg" width="780" height="1688" loading="lazy" alt="The sheet slid up: the cards on frosted glass with a strip of the drawing above.">
+      </div>
+    </div>
+  </section>
+
+  <section id="weather">
+    <div class="wrap">
+      <h2>Your house, in any weather</h2>
+      <p class="lead">The picture can change with the world outside. This house is drawn in 14 kinds of weather at 4 times
+        of day; a small script picks the drawing from Home Assistant's weather, the height of the sun and the snow on the
+        ground, and glass-sheet shows it behind the glass.</p>
+      <div class="wide"><img src="docs/images/weather.jpg" width="3213" height="1386" loading="lazy" alt="Five phones with the same house: sunny day, thunderstorm at night, snow, fog at dawn and a clear night with lit windows."></div>
+      <div class="cta" style="justify-content:flex-start">
+        <a class="btn primary" href="demo/playground.html#bg=house">Pick the weather yourself</a>
+        <a class="btn" href="demo/playground.html?animated=1#bg=house">See it animated</a>
+      </div>
+      <p class="caption">Drawings from <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a>, the script that animates them on the real dashboard: rain, clouds, lightning, lit windows, the cat, birds and passers-by.</p>
+    </div>
+  </section>
+
+  <section id="cards">
+    <div class="wrap">
+      <h2>Cards that belong together</h2>
+      <p class="lead">Use them with glass-sheet or on any dashboard you already have.</p>
+      <div class="cards">
+        <div class="tile">
+          <img src="docs/images/card-vacuum.jpg" width="780" height="1160" loading="lazy" alt="Vacuum card: battery, bin and status, a drawn robot, and Clean and Dock buttons.">
+          <h3>Robot vacuum</h3>
+          <p>Battery and status, the live map while it cleans, room picking, suction and mode. Works out of the box with the Roborock integration.</p>
+          <code>custom:glass-vacuum-card</code>
+        </div>
+        <div class="tile">
+          <img src="docs/images/card-music.jpg" width="780" height="411" loading="lazy" alt="Music card for the Downstairs speakers playing Morning Jazz, with one volume slider.">
+          <img src="docs/images/card-music-shelf.jpg" width="780" height="432" loading="lazy" alt="A shelf of radio stations and playlists.">
+          <h3>Music</h3>
+          <p>A card per group of Cast speakers with one volume slider that keeps their balance, a shelf of stations to start, and a mini player above the tabs.</p>
+          <code>custom:glass-music-group-card</code>
+        </div>
+        <div class="tile">
+          <img src="docs/images/card-thermo.jpg" width="780" height="382" loading="lazy" alt="Two thermostat tiles: the living room heating to 21.5 degrees and the study at 19.">
+          <img src="docs/images/page-climate-light.jpg" width="780" height="1688" loading="lazy" alt="The climate tab in a light theme with four thermostats." style="max-height:330px;object-fit:cover;object-position:top">
+          <h3>Thermostat</h3>
+          <p>Room temperature, a big target between − and +, and a soft warm or cool tint while it works. Light and dark themes.</p>
+          <code>custom:glass-thermo-card</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p class="lead">Needs Home Assistant 2026.3 or newer. One file holds every component.</p>
+      <div class="install">
+        <div class="step">
+          <h3>1. Add it with HACS</h3>
+          <ol>
+            <li>HACS → three-dot menu → <b>Custom repositories</b>.</li>
+            <li>Add <code>https://github.com/j3nt3-i/ha-glass-dashboard</code>, type <b>Dashboard</b>.</li>
+            <li>Install <b>Glass Dashboard</b> and reload the page.</li>
+          </ol>
+          <p style="margin:12px 0 0">No HACS? <a href="https://github.com/j3nt3-i/ha-glass-dashboard#manual">Install it by hand.</a></p>
+        </div>
+        <div class="step">
+          <h3>2. Switch it on</h3>
+          <p style="margin:0">Open your dashboard → <b>Edit</b> → three-dot menu → <b>Raw configuration editor</b>, and add one line next to <code>views:</code></p>
+<pre>glass_sheet: true
+views:
+  - title: Home
+    icon: mdi:home
+    cards:
+      - type: custom:glass-thermo-card
+        entity: climate.living_room</pre>
+          <p style="margin:12px 0 0">All options: <a href="https://github.com/j3nt3-i/ha-glass-dashboard/blob/main/docs/glass-sheet.md">glass-sheet docs</a> · <a href="demo/playground.html">build your config in the playground</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>MIT licensed · the house drawings are from <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a> and not part of the MIT-licensed code · not affiliated with Home Assistant</span>
+    <span><a href="https://github.com/j3nt3-i/ha-glass-dashboard">GitHub</a> · <a href="https://github.com/j3nt3-i/ha-glass-dashboard/issues">Issues</a></span>
+  </div>
+</footer>
+</body>
+</html>

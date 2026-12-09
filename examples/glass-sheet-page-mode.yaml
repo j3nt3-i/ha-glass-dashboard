@@ -1,5 +1,5 @@
-# Example dashboard for glass-sheet.js in page mode (no picture: a scrolling page on frosted glass over a
-# drifting colour backdrop made from your theme).
+# Example dashboard for glass-sheet.js in page mode (no picture: a normal scrolling page with glass cards over a
+# drifting colour backdrop made from your theme, no sliding sheet).
 # Paste into: Dashboard > Edit > three-dot menu > Raw configuration editor.
 # Requires the resource /local/glass-sheet.js (type: JavaScript module). Replace the entity ids with your own.
 glass_sheet:

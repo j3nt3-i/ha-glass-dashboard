@@ -7,16 +7,18 @@
 //   Turns one dashboard into an app-like screen:
 //   - a fixed background picture (like the map in a maps app), or, without a picture, an ambient colour backdrop;
 //   - a bottom tab bar built from the dashboard's views (each view's `icon` and `title`);
-//   - the view content on a frosted-glass "sheet". In sheet mode the sheet rests LOW (the picture shows above it) or
-//     HIGH (a strip of the picture stays visible), and you drag it by its handle; in page mode the content is simply
-//     a scrolling page on frosted glass;
+//   - with a picture (sheet mode): the view content on a frosted-glass "sheet" that rests LOW (the picture shows above
+//     it) or HIGH (a strip of the picture stays visible), and you drag it by its handle;
+//   - without one (page mode): no sheet at all, just a normal scrolling page with the greeting as its big title, glass
+//     cards over the backdrop, and a header that turns to frosted glass once the page scrolls under it;
 //   - native scrolling with the iOS bounce, and a guard that keeps the Companion app's pull-to-refresh from firing;
 //   - a greeting ("Good morning, Alex!") with the date, the weather and how many lights are on.
 //   How it works: #view (the content area) is its own scroll area that starts at the HIGH position; inside it a
 //   transparent gap pushes the content down to the LOW position. scrollTop 0 = the sheet is low, scrollTop = span
 //   (low - high) = the sheet is high, further = the content scrolls inside the sheet. The glass and the grab handle live
 //   inside #view too, so they move with the content without any scroll animations. Let go between low and high and the
-//   sheet goes all the way. Page mode reuses the same machinery with the sheet permanently high (span 1, no handle).
+//   sheet goes all the way. Page mode reuses the scroller, but #view fills the screen, never moves (span 1) and has no
+//   glass or handle; the greeting moves into #view so it scrolls with the page.
 //
 // Install
 //   1. Copy this file to <config>/www/glass-sheet.js.
@@ -123,11 +125,14 @@
       --np-scene-fg: #fff; --np-scene-fg2: rgba(255, 255, 255, 0.72);
       --primary-text-color: #fff; --secondary-text-color: rgba(255, 255, 255, 0.72); }
     :host([np-sheet][np-up]) #view { --np-cardnow: rgba(255, 255, 255, 0.08); }
-    /* np-kick: the cards' blur off for real drawn frames, so WebKit drops their blur layer and builds a new one */
+    /* np-kick: the cards' blur (and page mode's frosted header) off for real drawn frames, so WebKit drops their blur
+       layer and builds a new one */
     :host([np-kick]) #view { --np-scene-blur: none !important; }
+    :host([np-kick]) .header { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
     /* light ground (e.g. snow): cards become light frosted glass with dark text while the sheet is low */
     :host([np-sheet][np-lightground]:not([np-up])) #view { --np-cardnow: rgba(255, 255, 255, 0.38); --np-scene-blur: blur(18px) saturate(1.3);
-      --np-scene-fg: #1d1d1f; --np-scene-fg2: rgba(0, 0, 0, 0.55); }
+      --np-scene-fg: #1d1d1f; --np-scene-fg2: rgba(0, 0, 0, 0.55);
+      --primary-text-color: #1d1d1f; --secondary-text-color: rgba(0, 0, 0, 0.6); --rgb-primary-text-color: 29, 29, 31; }
     :host([np-sheet]) #view > * { grid-area: 1 / 1; }
     /* the transparent gap above the sheet: a margin on the items (not padding on #view: browsers differ in how padding
        counts for the sticky handle) */
@@ -177,6 +182,8 @@
     .np-bg i { position: absolute; inset: 0; background-image: var(--np-bg-img, none); background-position: var(--np-bg-pos, center);
       background-size: var(--np-bg-size, cover); background-repeat: no-repeat; }
     .np-host { position: absolute; inset: 0; }
+    /* reads the top safe-area inset (the notch) for the measurements */
+    .np-safe { position: absolute; left: 0; top: env(safe-area-inset-top); width: 0; height: 0; }
     .np-greet { position: absolute; left: 20px; right: 20px; top: calc(env(safe-area-inset-top) + 82px); color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.3);
       font-family: var(--ha-font-family-body, Roboto, sans-serif); }
     .np-greet b { display: block; font-size: 28px; font-weight: 800; line-height: 1.15; }
@@ -197,7 +204,20 @@
     .np-nav button[aria-selected="true"] span { background: color-mix(in srgb, var(--np-on) 14%, transparent); }
     :host(:not([np-sheet])) .np-bg, :host(:not([np-sheet])) .np-glass, :host(:not([np-sheet])) .np-handle, :host(:not([np-sheet])) .np-nav { display: none; }
 
-    /* ---- page mode: no sliding sheet, the content is a scrolling page on frosted glass, in the theme's own colours ---- */
+    /* ---- page mode: no sheet at all. The whole screen is one scrolling page: the greeting is its big title and scrolls
+       away with it, the cards themselves are the glass over the backdrop, and the header turns to frosted glass once the
+       page scrolls under it (like an iOS large-title page) ---- */
+    :host([np-sheet][np-page]) #view { top: 0 !important; border-radius: 0; }
+    :host([np-sheet][np-page]) #view > .np-glass, :host([np-sheet][np-page]) #view > .np-handle { display: none !important; }
+    :host([np-sheet][np-page]) #view > hui-view { margin-top: calc(var(--np-page-top, 150px) + 1px) !important; }
+    /* (hidden pages stay one screen tall from the top, or a short page could scroll into empty space) */
+    :host([np-sheet][np-page]) #view > hui-view[np-hidden] { margin-top: 1px !important; }
+    :host([np-sheet][np-page]) #view > .np-greet { position: relative; z-index: 1; left: auto; right: auto; top: auto; align-self: start; min-width: 0;
+      margin: calc(env(safe-area-inset-top) + 83px) 20px 0; pointer-events: none; }
+    :host([np-sheet][np-page]) .header { transition: background-color 200ms, box-shadow 200ms; }
+    :host([np-sheet][np-page][np-scrolled]) .header { background: color-mix(in srgb, var(--primary-background-color) 66%, transparent) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+      box-shadow: 0 0.5px 0 color-mix(in srgb, var(--primary-text-color) 14%, transparent) !important; }
     :host([np-sheet][np-page]) { --np-page-card: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 62%, transparent);
       --np-page-fg: var(--primary-text-color); --np-page-fg2: var(--secondary-text-color);
       --np-c1: var(--primary-color, #03a9f4); --np-c2: var(--accent-color, #ff9800); --np-c3: #7c4dff; --np-c4: #00bfa5;
@@ -210,11 +230,6 @@
     :host([np-sheet][np-page]) .header { color: var(--primary-text-color) !important; --app-header-text-color: var(--primary-text-color); --sidebar-icon-color: var(--primary-text-color); }
     :host([np-sheet][np-page]) #view { --np-cardnow: var(--np-page-card); --primary-text-color: var(--np-page-fg); --secondary-text-color: var(--np-page-fg2);
       --np-scene-fg: var(--np-page-fg); --np-scene-fg2: var(--np-page-fg2); }
-    :host([np-sheet][np-page]) .np-glass { -webkit-backdrop-filter: blur(36px) saturate(1.8); backdrop-filter: blur(36px) saturate(1.8);
-      background: radial-gradient(120% 340px at 18% 0%, rgba(255,255,255,.12), rgba(255,255,255,0) 70%) color-mix(in srgb, var(--primary-background-color) 58%, transparent);
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12), 0 -1px 10px rgba(255, 255, 255, 0.05), 0 240px 0 0 color-mix(in srgb, var(--primary-background-color) 85%, transparent); }
-    :host([np-sheet][np-page]) .np-handle::before { display: none; }
-    :host([np-sheet][np-page]) .np-handle i { background: linear-gradient(to bottom, color-mix(in srgb, var(--primary-background-color) 70%, transparent), transparent); }
     :host([np-sheet][np-page]) .np-nav { background: color-mix(in srgb, var(--primary-background-color) 72%, transparent); --np-on: var(--primary-text-color); --np-off: var(--secondary-text-color); }
     :host([np-sheet][np-page]) .np-greet { color: var(--primary-text-color); text-shadow: none; }
     :host([np-sheet][np-page]) .np-bg { background: var(--primary-background-color); }
@@ -460,6 +475,9 @@
     const y = getY(view);
     const ov = locked && view.scrollTop < 0 ? -view.scrollTop : 0;
     hui.toggleAttribute('np-over', ov > 0);
+    // page mode: the header turns to frosted glass once the page scrolls under it
+    const sc = pageMode && view.scrollTop > 6;
+    if (hui.hasAttribute('np-scrolled') !== sc) hui.toggleAttribute('np-scrolled', sc);
     els.handle.style.transform = ov > 0 ? 'translate3d(0,' + ov.toFixed(1) + 'px,0)' : '';
     if (y === painted) return;
     painted = y;
@@ -500,13 +518,14 @@
     if (!sr) return;
     if (sr.querySelector('style[data-np-sheet]')) {   // built before (hui-root came back): pick the parts up again
       const bg = sr.querySelector('.np-bg');
-      if (bg) els = { bg, host: bg.querySelector('.np-host'), greet: bg.querySelector('.np-greet'), glass: sr.querySelector('.np-glass'), handle: sr.querySelector('.np-handle'), nav: sr.querySelector('.np-nav') };
-      if (els && (!els.glass || !els.handle || !els.nav)) els = null;
+      // (the greeting may sit in #view: page mode)
+      if (bg) els = { bg, host: bg.querySelector('.np-host'), safe: bg.querySelector('.np-safe'), greet: sr.querySelector('.np-greet'), glass: sr.querySelector('.np-glass'), handle: sr.querySelector('.np-handle'), nav: sr.querySelector('.np-nav') };
+      if (els && (!els.glass || !els.handle || !els.nav || !els.greet || !els.safe)) els = null;
       return;
     }
     const st = document.createElement('style'); st.setAttribute('data-np-sheet', ''); st.textContent = css; sr.appendChild(st);
     const bg = document.createElement('div'); bg.className = 'np-bg';
-    bg.innerHTML = '<div class="np-aurora"><u></u><u></u><u></u><u></u></div><i></i><div class="np-greet"><b></b><span></span></div>';
+    bg.innerHTML = '<div class="np-aurora"><u></u><u></u><u></u><u></u></div><i></i><s class="np-safe"></s><div class="np-greet"><b></b><span></span></div>';
     // [np-header-host]: an optional place over the background where another script can render animated content
     const host = document.createElement('div'); host.className = 'np-host'; host.setAttribute('np-header-host', '');
     host.attachShadow({ mode: 'open' }).innerHTML = '<style>' + HOST_CSS + '</style><ha-card np-host></ha-card>';
@@ -515,12 +534,16 @@
     const handle = document.createElement('div'); handle.className = 'np-handle'; handle.innerHTML = '<b></b><b></b><b></b><b></b><i></i>';
     const nav = document.createElement('nav'); nav.className = 'np-nav'; nav.setAttribute('role', 'tablist');
     sr.prepend(bg); sr.appendChild(nav);
-    els = { bg, host, greet: bg.querySelector('.np-greet'), glass, handle, nav };
+    els = { bg, host, safe: bg.querySelector('.np-safe'), greet: bg.querySelector('.np-greet'), glass, handle, nav };
   };
-  // the glass and handle go into #view (first, so HA's page stays the last child); HA may rebuild #view
+  // the glass and handle go into #view (first, so HA's page stays the last child); HA may rebuild #view.
+  // The greeting: in page mode it is the page's title, so it lives in #view and scrolls with the page; in sheet mode it
+  // stays on the background above the sheet.
   const placeInView = (view) => {
     if (els.glass.parentNode !== view) { view.prepend(els.glass); painted = -1; }
     if (els.handle.parentNode !== view) view.prepend(els.handle);
+    if (pageMode && els.greet.parentNode !== view) { view.prepend(els.greet); painted = -1; }
+    else if (!pageMode && els.greet.parentNode !== els.bg) { els.bg.appendChild(els.greet); painted = -1; }
   };
   let navTarget = null;
   const markNav = (path) => { navTarget = path; if (els) for (const b of els.nav.children) b.setAttribute('aria-selected', b.dataset.path === path ? 'true' : 'false'); };
@@ -571,14 +594,17 @@
     const hr = hui.getBoundingClientRect(), rtl = getComputedStyle(hui).direction === 'rtl';
     setVar('--np-left', (rtl ? 0 : Math.max(0, Math.round(hr.left))) + 'px');
     setVar('--np-right', (rtl ? Math.max(0, Math.round(document.documentElement.clientWidth - hr.right)) : 0) + 'px');
-    const safe = parseFloat(getComputedStyle(els.greet).top) - 82 || 0;
+    const safe = els.safe.offsetTop || 0;
     const navH = els.nav.offsetHeight || 64;
     if (window.innerWidth !== fitW) { fitW = window.innerWidth; fitLow = null; }   // rotated: fit again
     let l, h = Math.round(safe + 76);
     if (pageMode) {
-      // page mode: the page starts below the greeting (or right below the header) and never moves: span 1
-      if (O.greeting) { const gh = els.greet.offsetHeight; if (gh > 0) h = Math.round(safe + 82 + gh + 18); }
-      l = h + 1;
+      // page mode: #view is the whole screen and never moves (span 1); the cards start below the greeting, or right
+      // below the header without one
+      let top = Math.round(safe + 76);
+      if (O.greeting) { const gh = els.greet.offsetHeight; if (gh > 0) top = Math.round(safe + 82 + gh + 18); }
+      setVar('--np-page-top', top + 'px');
+      h = 0; l = 1;
     } else {
       if (!firstRow || !firstRow.isConnected) firstRow = findFirstRow();
       const rr = firstRow && firstRow.isConnected ? firstRow.getBoundingClientRect() : null;

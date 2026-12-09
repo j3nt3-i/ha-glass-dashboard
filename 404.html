@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not found · Glass Dashboard</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0e14; color: #eef1f5;
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 24px; }
+  a { color: #8b9bff; }
+</style>
+<script>
+  // The phone demo shows its tabs at /<site>/<view> (the way glass-sheet reads Home Assistant's address). That address
+  // has no file, so a reload lands here: send it back to the demo with the settings it had.
+  (function () {
+    var m = location.pathname.match(/^\/([^/]+)\/(home|climate|vacuum|music)\/?$/);
+    if (!m) return;
+    var q = '';
+    try { q = sessionStorage.getItem('glass-demo-q') || ''; } catch (e) {}
+    var p = new URLSearchParams(q.replace(/^\?/, ''));
+    p.set('view', m[2]);
+    location.replace('/' + m[1] + '/demo/phone.html?' + p.toString());
+  })();
+</script>
+</head>
+<body>
+  <div>
+    <h1>Not found</h1>
+    <p>This page does not exist. <a href="/ha-glass-dashboard/">Go to Glass Dashboard</a>.</p>
+  </div>
+</body>
+</html>
