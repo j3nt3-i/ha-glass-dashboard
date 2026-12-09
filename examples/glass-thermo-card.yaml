@@ -1,0 +1,11 @@
+# Two thermostat tiles, one below the other (the best fit on a phone).
+# Side by side works too (for example a grid card with columns: 2): on narrow tiles the buttons and number get smaller.
+type: vertical-stack
+cards:
+  - type: custom:glass-thermo-card
+    entity: climate.living_room
+    name: Living room
+  - type: custom:glass-thermo-card
+    entity: climate.bedroom
+    name: Bedroom
+    sensor: sensor.bedroom_thermometer_temperature

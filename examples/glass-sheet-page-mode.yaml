@@ -1,0 +1,43 @@
+# Example dashboard for glass-sheet.js in page mode (no picture: a scrolling page on frosted glass over a
+# drifting colour backdrop made from your theme).
+# Paste into: Dashboard > Edit > three-dot menu > Raw configuration editor.
+# Requires the resource /local/glass-sheet.js (type: JavaScript module). Replace the entity ids with your own.
+glass_sheet:
+  backdrop: aurora             # aurora | gradient | none
+  # backdrop_colors: ['#5b8def', '#f2a65a', '#9b6bf2', '#3cc4a8']   # optional, default: theme colours
+  show_lights: true
+views:
+  - title: Home
+    path: home
+    icon: mdi:home
+    type: sections
+    max_columns: 1
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Living room
+          - type: tile
+            entity: light.living_room
+          - type: tile
+            entity: climate.living_room
+  - title: Energy
+    path: energy
+    icon: mdi:lightning-bolt
+    type: sections
+    max_columns: 1
+    sections:
+      - type: grid
+        cards:
+          - type: tile
+            entity: sensor.power_consumption
+  - title: Security
+    path: security
+    icon: mdi:shield-home
+    type: sections
+    max_columns: 1
+    sections:
+      - type: grid
+        cards:
+          - type: tile
+            entity: lock.front_door

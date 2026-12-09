@@ -1,0 +1,61 @@
+# Example dashboard for glass-sheet.js in sheet mode (a background picture with a sliding glass sheet).
+# Paste into: Dashboard > Edit > three-dot menu > Raw configuration editor.
+# Requires the resource /local/glass-sheet.js (type: JavaScript module) and a picture at <config>/www/house.jpg.
+# Replace the entity ids with your own.
+glass_sheet:
+  background: /local/house.jpg
+  background_position: center top
+  weather_entity: weather.home
+  low_views: [home]
+views:
+  - title: Home
+    path: home
+    icon: mdi:home
+    type: sections
+    max_columns: 1
+    sections:
+      # The first section of the low view peeks above the tab bar while the sheet is low.
+      - type: grid
+        cards:
+          - type: tile
+            entity: scene.evening
+          - type: tile
+            entity: scene.movie
+      - type: grid
+        cards:
+          - type: heading
+            heading: Living room
+          - type: tile
+            entity: light.living_room
+          - type: tile
+            entity: media_player.living_room
+  - title: Climate
+    path: climate
+    icon: mdi:thermostat
+    type: sections
+    max_columns: 1
+    sections:
+      - type: grid
+        cards:
+          - type: thermostat
+            entity: climate.living_room
+  - title: Lights
+    path: lights
+    icon: mdi:lightbulb-group
+    type: sections
+    max_columns: 1
+    sections:
+      - type: grid
+        cards:
+          - type: tile
+            entity: light.living_room
+          - type: tile
+            entity: light.kitchen
+  # A subview gets no tab; open it with a navigate action.
+  - title: Settings
+    path: settings
+    subview: true
+    cards:
+      - type: entities
+        entities:
+          - input_boolean.guest_mode

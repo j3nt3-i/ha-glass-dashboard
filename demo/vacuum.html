@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Glass vacuum smoke test</title>
+<style>body{background:#1b1f25;color:#eee;font-family:Roboto,system-ui,sans-serif;margin:0;padding:16px}ha-card{display:block}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.grid>div{min-width:0}h3{margin:0 0 4px;font-size:13px;color:#9ab}#log{white-space:pre-wrap;font:12px monospace;color:#f88}</style>
+<script>window.__errs=[];window.addEventListener('error',e=>{__errs.push(String(e.message));});</script>
+<script src="../src/glass-vacuum-card.js"></script></head><body>
+<div id="log"></div><div class="grid">
+<div><h3>A: minimal, docked (only vacuum entity)</h3><div id="a"></div></div>
+<div><h3>B: Roborock-like, cleaning, rooms + job helper</h3><div id="b"></div></div>
+<div><h3>C: entity missing in hass</h3><div id="c"></div></div>
+<div><h3>E: found on the device (entity registry), no map picture, cleaning</h3><div id="e"></div></div>
+</div>
+<script>
+const calls=[];
+const base={callService(d,s,data){calls.push([d,s,data]);},themes:{darkMode:false},locale:{language:'en'}};
+const fan={fan_speed_list:['off','quiet','balanced','turbo','max'],fan_speed:'balanced'};
+const hassA={...base,states:{'vacuum.robot':{state:'docked',attributes:{friendly_name:'Robot',battery_level:76,...fan}}}};
+const p='robo';
+const hassB={...base,states:{
+ 'vacuum.robo':{state:'cleaning',attributes:{friendly_name:'Robo S',...fan}},
+ ['sensor.'+p+'_battery']:{state:'64',attributes:{}},
+ ['sensor.'+p+'_status']:{state:'cleaning',attributes:{}},
+ ['sensor.'+p+'_current_room']:{state:'Kitchen',attributes:{}},
+ ['sensor.'+p+'_cleaning_progress']:{state:'42',attributes:{}},
+ ['select.'+p+'_cleaning_mode']:{state:'vacuum',attributes:{options:['vacuum','mop','vac_and_mop','customized']}},
+ ['switch.'+p+'_dust_collection']:{state:'on',attributes:{}},
+ ['switch.'+p+'_do_not_disturb']:{state:'off',attributes:{}},
+ ['button.'+p+'_empty_dustbin']:{state:'unknown',attributes:{}},
+ ['number.'+p+'_volume']:{state:'60',attributes:{min:0,max:100}},
+ ['sensor.'+p+'_main_brush_time_left']:{state:'211',attributes:{unit_of_measurement:'h'}},
+ ['sensor.'+p+'_filter_time_used']:{state:'40',attributes:{unit_of_measurement:'h'}},
+ 'input_text.glass_vacuum_job':{state:'kitchen,hallway|1700000000000',attributes:{}},
+}};
+// E: helper entities with names that don't follow the vacuum's object id, found through hass.entities
+// (device_id + Roborock translation keys; the battery by device_class)
+const devE='dev1', regE={};
+const addE=(id,tk,state,attributes)=>{regE[id]={entity_id:id,device_id:devE,platform:'roborock',translation_key:tk||null};hassEStates[id]={state,attributes:attributes||{}};};
+const hassEStates={'vacuum.downstairs':{state:'cleaning',attributes:{friendly_name:'Downstairs',...fan}}};
+regE['vacuum.downstairs']={entity_id:'vacuum.downstairs',device_id:devE,platform:'roborock',translation_key:null};
+addE('sensor.robot_two_battery',null,'81',{device_class:'battery',unit_of_measurement:'%'});
+addE('sensor.robot_two_status','status','cleaning');
+addE('sensor.robot_two_current_room','current_room','Hallway');
+addE('sensor.robot_two_cleaning_progress','clean_percent','17');
+addE('select.robot_two_cleaning_mode','cleaning_mode','vac_and_mop',{options:['vacuum','mop','vac_and_mop']});
+addE('switch.robot_two_do_not_disturb','dnd_switch','on');
+addE('switch.robot_two_child_lock','child_lock','off');
+addE('switch.robot_two_dust_emptying','dust_emptying','off');
+addE('number.robot_two_volume','volume','40',{min:0,max:100});
+addE('sensor.robot_two_main_brush_time_left','main_brush_time_left','120',{unit_of_measurement:'h'});
+addE('sensor.robot_two_filter_time_used','filter_life','30',{unit_of_measurement:'h'});
+regE['sensor.other_device_battery']={entity_id:'sensor.other_device_battery',device_id:'dev2',translation_key:null};
+hassEStates['sensor.other_device_battery']={state:'5',attributes:{device_class:'battery'}};
+const hassE={...base,states:hassEStates,entities:regE};
+const mk=(id,cfg,h)=>{const el=document.createElement('glass-vacuum-card');el.setConfig(cfg);document.getElementById(id).appendChild(el);el.hass=h;return el;};
+try{
+ window.A=mk('a',{entity:'vacuum.robot'},hassA);
+ window.B=mk('b',{entity:'vacuum.robo',job_helper:'input_text.glass_vacuum_job',child_lock:false,rooms:[{name:'Kitchen',area:'kitchen',icon:'mdi:silverware-fork-knife'},{name:'Living room',area:'living_room',icon:'mdi:sofa'},{name:'Hallway',area:'hallway',icon:'mdi:door'}]},hassB);
+ window.C=mk('c',{entity:'vacuum.nothing',rooms:[{name:'Kitchen',area:'kitchen'}]},{...base,states:{}});
+ window.E=mk('e',{entity:'vacuum.downstairs',rooms:[{name:'Hallway',area:'hallway'}]},hassE);
+ try{document.createElement('glass-vacuum-card').setConfig({entity:'vacuum.x',rooms:[{name:'Kitchen'}]});}catch(e){__errs.push('expected: '+e.message);}
+ // setConfig before hass, then hass with no states key
+ const D=document.createElement('glass-vacuum-card'); D.setConfig({entity:'vacuum.x',map:false,image:'/does/not/exist.png',led:{x:40,y:20}}); document.body.appendChild(D); D.hass={...base}; D.hass={...base,states:{}};
+ try{document.createElement('glass-vacuum-card').setConfig({});}catch(e){__errs.push('expected: '+e.message);}
+ window.stub=customElements.get('glass-vacuum-card').getStubConfig(hassB);
+}catch(e){__errs.push('THROWN: '+e.stack);}
+window.calls=calls;
+setTimeout(()=>{document.getElementById('log').textContent='errors: '+JSON.stringify(__errs)+'\nstub: '+JSON.stringify(window.stub)+'\ncustomCards: '+JSON.stringify(window.customCards);},300);
+</script></body></html>

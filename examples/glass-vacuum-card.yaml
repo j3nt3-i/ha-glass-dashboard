@@ -1,0 +1,46 @@
+# Glass Vacuum Card: example configuration.
+# With the Home Assistant Roborock integration only `entity` is needed. The card finds the other entities of
+# the vacuum's device (battery, status, current room, cleaning progress, do not disturb, child lock, volume,
+# map, maintenance, and the cleaning mode, dustbin and auto-empty where your model has them). Parts your
+# robot doesn't have are hidden. Other integrations: set the helper entities by hand (see the overrides at
+# the bottom). The other lines are optional.
+type: custom:glass-vacuum-card
+entity: vacuum.roborock_s8
+name: Robot
+
+# Room cleaning (vacuum.clean_area, Home Assistant 2026.3 or newer). `area` (required) is a Home
+# Assistant area id. Link the robot's rooms to these areas in the vacuum entity's settings first.
+rooms:
+  - name: Kitchen
+    area: kitchen
+    icon: mdi:silverware-fork-knife
+  - name: Living room
+    area: living_room
+    icon: mdi:sofa
+  - name: Hallway
+    area: hallway
+    icon: mdi:door
+  - name: Bedroom
+    area: bedroom
+    icon: mdi:bed
+
+# Optional: shows the picked rooms on every device while it runs (see docs/glass-vacuum-card.md for
+# the helper and the automation that clears it after docking).
+job_helper: input_text.glass_vacuum_job
+
+# Optional: your own top-down robot photo (square, transparent background) and where its LED is.
+# image: /local/robot.png
+# led: { x: 50, y: 20 }
+
+# Optional overrides: any entity can be set explicitly (this always wins), or switched off with false.
+# battery: sensor.roborock_s8_battery
+# mode: select.roborock_s8_cleaning_mode
+# child_lock: false
+# map: image.roborock_s8_ground_floor   # S-series: one image per saved floor; default: the selected one
+# map_style: plan          # or: image (show the map picture as is, e.g. for non-Roborock maps)
+# room_labels:
+#   '217,136,128': Living room
+#   '240,178,122': Kitchen
+# maintenance:
+#   - { name: Main brush, entity: sensor.roborock_s8_main_brush_time_left }
+#   - { name: Filter, entity: sensor.roborock_s8_filter_time_left }

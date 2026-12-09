@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Glass Thermostat Card demo</title><meta name=viewport content="width=device-width"><body style="background:#111;color:#eee;font-family:system-ui;padding:16px;display:grid;gap:16px;max-width:400px">
+<script src="../src/glass-thermo-card.js"></script>
+<script>
+// locale 'de': any comma-decimal locale, to test the decimal separator
+const hass=(st,unit)=>({states:st,locale:{language:'de'},config:{unit_system:{temperature:unit||'°C'}},callService:(...a)=>console.log('svc',JSON.stringify(a))});
+const mk=(cfg,st,parent,unit)=>{const c=document.createElement('glass-thermo-card');c.setConfig(cfg);(parent||document.body).appendChild(c);c.hass=hass(st,unit);return c};
+const box=(css)=>{const d=document.createElement('div');d.style.cssText=css;document.body.appendChild(d);return d};
+mk({entity:'climate.a',name:'Living room'},{'climate.a':{state:'heat',attributes:{temperature:20.5,current_temperature:19.4,hvac_action:'heating',friendly_name:'A'}}});
+mk({entity:'climate.b'},{'climate.b':{state:'cool',attributes:{temperature:22,current_temperature:24,hvac_action:'cooling',friendly_name:'Office'}}});
+// range thermostat: minus/plus move low and high together
+mk({entity:'climate.r'},{'climate.r':{state:'heat_cool',attributes:{temperature:null,target_temp_low:19,target_temp_high:23.5,current_temperature:21,hvac_action:'idle',friendly_name:'Hall'}}});
+// no target in this mode: buttons disabled
+mk({entity:'climate.f'},{'climate.f':{state:'fan_only',attributes:{temperature:null,current_temperature:21,hvac_action:'fan',friendly_name:'Attic'}}});
+// Fahrenheit, no target_temp_step: one tap = 1 °F
+mk({entity:'climate.u'},{'climate.u':{state:'heat',attributes:{temperature:70,current_temperature:68,friendly_name:'Den'}}},null,'°F');
+mk({entity:'climate.c'},{});
+// light theme
+const light=box('display:grid;gap:16px;padding:16px;border-radius:20px;background:#f3f3f3;--primary-text-color:#212121;--secondary-text-color:#727272;--card-background-color:#fff');
+mk({entity:'climate.a',name:'Living room'},{'climate.a':{state:'heat',attributes:{temperature:20.5,current_temperature:19.4,hvac_action:'heating'}}},light);
+mk({entity:'climate.b',name:'Office'},{'climate.b':{state:'cool',attributes:{temperature:22,current_temperature:24,hvac_action:'idle'}}},light);
+// two narrow tiles side by side, as on a phone
+const pair=box('display:grid;grid-template-columns:1fr 1fr;gap:8px');
+mk({entity:'climate.a',name:'Living room'},{'climate.a':{state:'heat',attributes:{temperature:20.5,current_temperature:19.4,hvac_action:'idle'}}},pair);
+mk({entity:'climate.r',name:'Hall'},{'climate.r':{state:'heat_cool',attributes:{target_temp_low:19,target_temp_high:23.5,current_temperature:21}}},pair);
+</script>

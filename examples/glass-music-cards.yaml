@@ -1,0 +1,105 @@
+# Example view for the glass music cards (src/glass-music-cards.js).
+# Replace the entity ids, URLs and Spotify ids with your own. See docs/glass-music-cards.md for every option.
+#
+# The speakers and groups are written once, on the mini player. The other cards on this view pick them up.
+# Spread over several views? Use YAML anchors or window.glassMusic (see the docs).
+
+title: Music
+path: music
+cards:
+  # Now-playing bar at the bottom of the screen. Hidden while nothing plays.
+  - type: custom:glass-music-mini-player
+    bottom_offset: 16
+    speakers:
+      - entity: media_player.lounge_speaker
+        name: Lounge
+      - entity: media_player.kitchen_nest_mini
+        name: Kitchen
+      - entity: media_player.bedroom_display
+        name: Bedroom
+        icon: display
+    groups:
+      # Speaker groups made in the Google Home app
+      - entity: media_player.downstairs
+        name: Downstairs
+        members:
+          - media_player.lounge_speaker
+          - media_player.kitchen_nest_mini
+      - entity: media_player.whole_house
+        name: Whole house
+        members:
+          - media_player.lounge_speaker
+          - media_player.kitchen_nest_mini
+          - media_player.bedroom_display
+    spotify: media_player.spotify_account   # optional: the Spotify integration's player
+    presets:
+      - name: Downstairs
+        icon: downstairs
+        speakers:
+          - media_player.lounge_speaker
+          - media_player.kitchen_nest_mini
+      - name: Upstairs
+        icon: upstairs
+        speakers:
+          - media_player.bedroom_display
+      - name: Everywhere
+        subtitle: All speakers
+        icon: house
+        speakers:
+          - media_player.lounge_speaker
+          - media_player.kitchen_nest_mini
+          - media_player.bedroom_display
+
+  # One card per area. Each shows what plays on its speakers, with one group volume slider.
+  - type: custom:glass-music-group-card
+    name: Downstairs
+    entities:
+      - media_player.lounge_speaker
+      - media_player.kitchen_nest_mini
+    group: media_player.downstairs
+
+  - type: custom:glass-music-group-card
+    name: Bedroom
+    entities:
+      - media_player.bedroom_display
+
+  # Radio streams: played directly with media_player.play_media
+  - type: custom:glass-music-shelf-card
+    items:
+      - name: News radio
+        subtitle: Radio
+        image: https://example.com/news-logo.png
+        media_content_id: https://example.com/news-stream.mp3
+        live: true
+      - name: Jazz radio
+        subtitle: Radio
+        color: "#8e5a2b"
+        icon: mdi:saxophone
+        media_content_id: https://example.com/jazz-stream.mp3
+        live: true
+
+  # Spotify playlists: started with Spotcast (hidden without it)
+  - type: custom:glass-music-shelf-card
+    # Optional helpers: show the same sheet and question on every open dashboard
+    pending: input_text.glass_music_pending
+    pending_target: input_text.glass_music_pending_target
+    items:
+      - name: Focus
+        subtitle: Playlist
+        image: https://example.com/focus-cover.jpg
+        spotify_uri: spotify:playlist:REPLACE_WITH_PLAYLIST_ID
+        match_playlist: Focus
+      - name: Album
+        subtitle: Album
+        icon: mdi:album
+        color: "#4a3aa8"
+        spotify_uri: spotify:album:REPLACE_WITH_ALBUM_ID
+      # An item that runs your own script with { key, target, mode } plus data. Write that script yourself
+      # (see "Scripts" in the docs); the item is hidden until script.my_morning_music exists.
+      - name: Morning
+        subtitle: Script
+        icon: mdi:weather-sunny
+        script: script.my_morning_music
+        key: morning              # passed to the script as key (default: the name)
+        data:                     # extra variables for the script
+          volume: 0.25

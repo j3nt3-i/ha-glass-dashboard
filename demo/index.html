@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glass Dashboard demo</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --primary-text-color: #f1f3f5;
+    --secondary-text-color: rgba(241, 243, 245, 0.7);
+    --rgb-primary-text-color: 241, 243, 245;
+    --primary-color: #7c8cff;
+    --accent-color: #3ddbb4;
+    --ha-card-background: rgba(255, 255, 255, 0.07);
+    --card-background-color: rgba(255, 255, 255, 0.07);
+    --ha-card-border-radius: 24px;
+    --ha-font-family-body: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: #0b0e14; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--primary-text-color); background: #0b0e14;
+    font-family: var(--ha-font-family-body); -webkit-font-smoothing: antialiased;
+    padding: 24px 16px 140px; overflow-x: hidden;
+  }
+  /* a soft aurora: four blurred colour blobs drifting slowly behind everything */
+  .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #0b0e14; }
+  .aurora i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(90px); opacity: 0.42; will-change: transform; }
+  .aurora i:nth-child(1) { background: #5b5bd6; left: -25vmax; top: -30vmax; animation: drift1 38s ease-in-out infinite alternate; }
+  .aurora i:nth-child(2) { background: #1fa38a; right: -30vmax; top: -10vmax; animation: drift2 46s ease-in-out infinite alternate; }
+  .aurora i:nth-child(3) { background: #8e3fb8; left: -10vmax; bottom: -40vmax; animation: drift3 52s ease-in-out infinite alternate; }
+  .aurora i:nth-child(4) { background: #2a6fdb; right: -35vmax; bottom: -35vmax; opacity: 0.3; animation: drift1 60s ease-in-out infinite alternate-reverse; }
+  @keyframes drift1 { to { transform: translate(18vmax, 12vmax) scale(1.1); } }
+  @keyframes drift2 { to { transform: translate(-16vmax, 14vmax) scale(0.92); } }
+  @keyframes drift3 { to { transform: translate(14vmax, -12vmax) scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .aurora i { animation: none; } }
+
+  main { max-width: 440px; margin: 0 auto; display: grid; gap: 28px; }
+  header h1 { margin: 0 0 6px; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--secondary-text-color); font-size: 14px; line-height: 1.5; }
+  section { display: grid; gap: 12px; min-width: 0; }
+  section > h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--secondary-text-color); }
+  section > p { margin: -4px 0 0; font-size: 13px; color: var(--secondary-text-color); line-height: 1.45; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 360px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+  ha-card { display: block; }
+  #log { font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-word; color: rgba(241, 243, 245, 0.6);
+    background: rgba(0, 0, 0, 0.28); border-radius: 14px; padding: 10px 12px; max-height: 180px; overflow-y: auto; }
+  #log .err { color: #ff8a80; }
+</style>
+<script>
+  // collect errors before the bundle loads, so a failing card shows up on the page
+  window.__demoErrors = [];
+  window.addEventListener('error', (e) => { window.__demoErrors.push(String(e.message || e)); });
+</script>
+<script src="../dist/ha-glass-dashboard.js"></script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<main>
+  <header>
+    <h1>Glass Dashboard demo</h1>
+    <p>Every card from <code>dist/ha-glass-dashboard.js</code>, fed with a fake Home Assistant object. Taps call a fake
+      <code>callService</code>, logged at the bottom. The thermostats and speakers react; nothing leaves this page.</p>
+  </header>
+
+  <section>
+    <h2>glass-thermo-card</h2>
+    <p>Left: heating to 21.5°. Right: idle. Tap − or + to change the target.</p>
+    <div class="pair" id="thermo"></div>
+  </section>
+
+  <section>
+    <h2>glass-vacuum-card</h2>
+    <p>Docked and charging, Roborock-style sensors. Tap Clean to open the start panel, or the cog for the robot settings.</p>
+    <div id="vacuum"></div>
+  </section>
+
+  <section>
+    <h2>glass-music-group-card</h2>
+    <p>Downstairs is playing; the bedroom is idle. Tap a card for the speakers sheet.</p>
+    <div id="groups" style="display:grid;gap:12px"></div>
+  </section>
+
+  <section>
+    <h2>glass-music-shelf-card</h2>
+    <p>Tap a cover for “Where should it play?”.</p>
+    <div id="shelf"></div>
+  </section>
+
+  <section>
+    <h2>glass-music-mini-player</h2>
+    <p>The now-playing bar at the bottom of the screen. Tap it for the full-screen player.</p>
+    <div id="mini"></div>
+  </section>
+
+  <section>
+    <h2>glass-sheet</h2>
+    <p>The layout itself needs a real Home Assistant dashboard (it restyles <code>hui-root</code>), so it is loaded here but
+      stays idle. This page's drifting backdrop is a stand-in for its page mode.</p>
+  </section>
+
+  <section>
+    <h2>Service calls</h2>
+    <div id="log" role="log" aria-live="polite">No calls yet.</div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const logEl = document.getElementById('log');
+  let logged = 0;
+  const log = (text, isErr) => {
+    if (!logged++) logEl.textContent = '';
+    const line = document.createElement('div');
+    if (isErr) line.className = 'err';
+    line.textContent = text;
+    logEl.prepend(line);
+  };
+
+  // ---- artwork: a small generated SVG, so no picture is fetched from anywhere ----
+  const artSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#7b3fe4"/></linearGradient></defs>' +
+    '<rect width="120" height="120" fill="url(#g)"/><circle cx="60" cy="60" r="34" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>' +
+    '<circle cx="60" cy="60" r="8" fill="#fff" fill-opacity=".8"/></svg>';
+  const ART = 'data:image/svg+xml,' + encodeURIComponent(artSvg);
+
+  // ---- the fake states ----
+  const S = (state, attributes) => ({ state: String(state), attributes: attributes || {}, last_changed: new Date().toISOString(), last_updated: new Date().toISOString() });
+  const speakerBase = { supported_features: 152463, device_class: 'speaker' };
+  const states = {
+    // climate: one heating, one idle
+    'climate.living_room': S('heat', { friendly_name: 'Living room', hvac_modes: ['off', 'heat'], hvac_action: 'heating',
+      current_temperature: 19.6, temperature: 21.5, min_temp: 7, max_temp: 30, target_temp_step: 0.5 }),
+    'climate.study': S('heat', { friendly_name: 'Study', hvac_modes: ['off', 'heat'], hvac_action: 'idle',
+      current_temperature: 20.4, temperature: 19, min_temp: 7, max_temp: 30, target_temp_step: 0.5 }),
+
+    // vacuum: docked, with the helper entities the Roborock integration creates
+    'vacuum.demo_robot': S('docked', { friendly_name: 'Robot', battery_level: 100,
+      fan_speed_list: ['off', 'quiet', 'balanced', 'turbo', 'max'], fan_speed: 'balanced' }),
+    'sensor.demo_robot_battery': S('100', { unit_of_measurement: '%', device_class: 'battery' }),
+    'sensor.demo_robot_status': S('charging', {}),
+    'sensor.demo_robot_current_room': S('unknown', {}),
+    'sensor.demo_robot_cleaning_progress': S('0', { unit_of_measurement: '%' }),
+    'select.demo_robot_cleaning_mode': S('vac_and_mop', { options: ['vacuum', 'mop', 'vac_and_mop', 'customized'] }),
+    'switch.demo_robot_dust_collection': S('on', {}),
+    'switch.demo_robot_do_not_disturb': S('on', {}),
+    'switch.demo_robot_child_lock': S('off', {}),
+    'button.demo_robot_empty_dustbin': S('unknown', {}),
+    'number.demo_robot_volume': S('55', { min: 0, max: 100, step: 1 }),
+    'sensor.demo_robot_main_brush_time_left': S('212', { unit_of_measurement: 'h' }),
+    'sensor.demo_robot_side_brush_time_left': S('148', { unit_of_measurement: 'h' }),
+    'sensor.demo_robot_filter_time_left': S('96', { unit_of_measurement: 'h' }),
+    'sensor.demo_robot_sensor_time_left': S('22', { unit_of_measurement: 'h' }),
+
+    // music: three speakers, two of them playing together through a speaker group
+    'media_player.kitchen_speaker': S('playing', Object.assign({}, speakerBase, { friendly_name: 'Kitchen speaker', volume_level: 0.32,
+      app_name: 'Default Media Receiver', media_title: 'Morning Jazz', media_artist: 'Demo Radio', media_content_id: 'media-source://demo/morning-jazz',
+      media_content_type: 'music', entity_picture: ART })),
+    'media_player.living_room_speaker': S('playing', Object.assign({}, speakerBase, { friendly_name: 'Living room speaker', volume_level: 0.45,
+      app_name: 'Default Media Receiver', media_title: 'Morning Jazz', media_artist: 'Demo Radio', media_content_id: 'media-source://demo/morning-jazz',
+      media_content_type: 'music', entity_picture: ART })),
+    'media_player.bedroom_speaker': S('idle', Object.assign({}, speakerBase, { friendly_name: 'Bedroom speaker', volume_level: 0.2 })),
+    'media_player.downstairs_group': S('playing', Object.assign({}, speakerBase, { friendly_name: 'Downstairs', volume_level: 0.38,
+      app_name: 'Default Media Receiver', media_title: 'Morning Jazz', media_artist: 'Demo Radio', entity_picture: ART })),
+    'media_player.everywhere_group': S('off', Object.assign({}, speakerBase, { friendly_name: 'Everywhere' })),
+  };
+
+  // ---- the fake hass: a new object on every change, the way Home Assistant hands it to cards ----
+  const cards = [];
+  let hass;
+  const push = () => { hass = makeHass(); cards.forEach((c) => { try { c.hass = hass; } catch (e) { log('hass update failed: ' + e.message, true); } }); };
+  const setState = (id, state, attrs) => {
+    const old = states[id]; if (!old) return;
+    states[id] = S(state == null ? old.state : state, Object.assign({}, old.attributes, attrs || {}));
+  };
+  const ids = (d) => [].concat(d && d.entity_id != null ? d.entity_id : []);
+
+  // a few services change the fake states, so the cards can be tried out
+  const react = (domain, service, data) => {
+    const d = data || {};
+    if (domain === 'climate' && service === 'set_temperature') ids(d).forEach((e) => setState(e, null, { temperature: d.temperature }));
+    else if (domain === 'media_player' && service === 'volume_set') ids(d).forEach((e) => setState(e, null, { volume_level: d.volume_level }));
+    else if (domain === 'media_player' && service === 'media_play_pause') {
+      ids(d).forEach((e) => {
+        const next = states[e] && states[e].state === 'playing' ? 'paused' : 'playing';
+        const g = e === 'media_player.downstairs_group' ? ['media_player.kitchen_speaker', 'media_player.living_room_speaker', e] : [e];
+        g.forEach((x) => setState(x, next));
+      });
+    } else if (domain === 'switch' && service === 'toggle') ids(d).forEach((e) => setState(e, states[e] && states[e].state === 'on' ? 'off' : 'on'));
+    else if (domain === 'select' && service === 'select_option') ids(d).forEach((e) => setState(e, d.option));
+    else if (domain === 'number' && service === 'set_value') ids(d).forEach((e) => setState(e, d.value));
+    else if (domain === 'vacuum' && service === 'set_fan_speed') ids(d).forEach((e) => setState(e, null, { fan_speed: d.fan_speed }));
+    else return;
+    setTimeout(push, 250);
+  };
+
+  function makeHass() {
+    return {
+      states: Object.assign({}, states),
+      services: undefined,  // unknown: the cards then assume a service exists
+      locale: { language: 'en', number_format: 'language', time_format: 'language' },
+      language: 'en',
+      config: { unit_system: { temperature: '°C', length: 'km' }, time_zone: 'UTC', location_name: 'Demo home' },
+      themes: { darkMode: true, theme: 'default', themes: {} },
+      selectedTheme: null,
+      user: { id: 'demo-user', name: 'Alex', is_admin: true, is_owner: false },
+      callService(domain, service, data) {
+        log(domain + '.' + service + ' ' + JSON.stringify(data || {}));
+        console.log('callService', domain, service, data);
+        try { react(domain, service, data); } catch (e) { log('demo state update failed: ' + e.message, true); }
+        return Promise.resolve();
+      },
+      callWS(msg) { console.log('callWS', msg); return Promise.resolve(); },
+      callApi(method, path) { console.log('callApi', method, path); return Promise.resolve(); },
+      hassUrl(p) { return p || ''; },
+      localize(key) { return key; },
+    };
+  }
+
+  // ---- build the cards ----
+  const mount = (where, type, config) => {
+    try {
+      const el = document.createElement(type);
+      el.setConfig(config);
+      document.getElementById(where).appendChild(el);
+      cards.push(el);
+      return el;
+    } catch (e) {
+      log(type + ': ' + e.message, true);
+      return null;
+    }
+  };
+
+  mount('thermo', 'glass-thermo-card', { entity: 'climate.living_room' });
+  mount('thermo', 'glass-thermo-card', { entity: 'climate.study' });
+
+  mount('vacuum', 'glass-vacuum-card', {
+    entity: 'vacuum.demo_robot',
+    name: 'Robot',
+    map: false,
+    rooms: [
+      { name: 'Kitchen', area: 'kitchen', icon: 'mdi:silverware-fork-knife' },
+      { name: 'Living room', area: 'living_room', icon: 'mdi:sofa' },
+      { name: 'Hallway', area: 'hallway', icon: 'mdi:door' },
+      { name: 'Study', area: 'study', icon: 'mdi:desk' },
+    ],
+  });
+
+  // shared music config, written once (on the mini player); the other music cards pick it up
+  const speakers = [
+    { entity: 'media_player.kitchen_speaker', name: 'Kitchen' },
+    { entity: 'media_player.living_room_speaker', name: 'Living room' },
+    { entity: 'media_player.bedroom_speaker', name: 'Bedroom' },
+  ];
+  const groups = [
+    { entity: 'media_player.downstairs_group', name: 'Downstairs', members: ['media_player.kitchen_speaker', 'media_player.living_room_speaker'] },
+    { entity: 'media_player.everywhere_group', name: 'Everywhere', members: speakers.map((s) => s.entity) },
+  ];
+  const items = [
+    { name: 'Morning Jazz', subtitle: 'Radio', media_content_id: 'media-source://demo/morning-jazz', live: true, color: '#c2410c' },
+    { name: 'Lo-fi Focus', subtitle: 'Playlist', media_content_id: 'media-source://demo/lofi-focus', color: '#4338ca' },
+    { name: 'News Hour', subtitle: 'Radio', media_content_id: 'media-source://demo/news-hour', live: true, color: '#0f766e' },
+    { name: 'Evening Classics', subtitle: 'Playlist', media_content_id: 'media-source://demo/evening-classics', color: '#9d174d' },
+  ];
+
+  mount('mini', 'glass-music-mini-player', {
+    speakers,
+    groups,
+    presets: [
+      { name: 'Downstairs', icon: 'downstairs', speakers: ['media_player.kitchen_speaker', 'media_player.living_room_speaker'] },
+      { name: 'Upstairs', icon: 'upstairs', speakers: ['media_player.bedroom_speaker'] },
+      { name: 'Everywhere', subtitle: 'All speakers', icon: 'house', speakers: speakers.map((s) => s.entity) },
+    ],
+  });
+  mount('groups', 'glass-music-group-card', {
+    name: 'Downstairs',
+    entities: ['media_player.kitchen_speaker', 'media_player.living_room_speaker'],
+    group: 'media_player.downstairs_group',
+    items,
+  });
+  mount('groups', 'glass-music-group-card', { name: 'Bedroom', entities: ['media_player.bedroom_speaker'] });
+  mount('shelf', 'glass-music-shelf-card', { items });
+
+  // hass last, once every card has its config (the music cards share theirs)
+  push();
+
+  setTimeout(() => {
+    const errs = window.__demoErrors || [];
+    errs.forEach((m) => log('error: ' + m, true));
+    const missing = ['glass-thermo-card', 'glass-vacuum-card', 'glass-music-group-card', 'glass-music-shelf-card', 'glass-music-mini-player']
+      .filter((t) => !customElements.get(t));
+    if (missing.length) log('not defined: ' + missing.join(', ') + ' (did ../dist/ha-glass-dashboard.js load?)', true);
+  }, 400);
+})();
+</script>
+</body>
+</html>
