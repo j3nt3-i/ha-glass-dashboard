@@ -140,6 +140,8 @@
     :host([np-sheet][np-locked]) #view > .np-glass, :host([np-sheet][np-locked]) #view > .np-handle, :host([np-sheet][np-locked]) #view > hui-view { margin-top: 1px !important; }
     :host([np-sheet]) #view > hui-view-background { display: none !important; }
     :host([np-sheet]) #view > hui-view { position: relative; z-index: 1; min-width: 0; padding-bottom: calc(76px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+    /* sheet mode: the content starts below the grab handle, never under it */
+    :host([np-sheet]:not([np-page])) #view > hui-view { padding-top: 22px; }
     /* hidden pages stay laid out (so they never rebuild or measure 0), invisible, one screen tall so the page does not grow */
     :host([np-sheet]) #view > hui-view[np-hidden] { position: absolute !important; left: 0; right: 0; top: 0; height: var(--np-viewh, calc(100vh - var(--np-high))); overflow: hidden; visibility: hidden; opacity: 0; pointer-events: none; }
     /* switched off on a live dashboard (config changed): the pages we kept stay out of sight */
