@@ -18,6 +18,7 @@
     &backdrop=aurora|gradient|none &colors=<c1,c2,c3,c4> (page mode)
     &greeting=0 &date=0 &weather=0 &lights=0 (switch parts of the greeting off)
     &wind=0|1|2 (the house: calm, windy, storm) &animate=0 (the house drawing stands still)
+    &tour=1 (plays by itself, for the website: the sheet slides up and down and scenes are tapped)
     &device=none (no iPhone status bar, notch and home indicator; by default the page acts like an iPhone, with its
       safe areas: 59px at the top, 34px at the bottom)
   The playground (demo/playground.html) changes all of this live through window.demo.set({...}) in this frame.
@@ -424,6 +425,29 @@
   };
   window.__demoReady = true;
   try { parent.postMessage({ type: 'glass-demo-ready' }, '*'); } catch (e) {}
+
+  // ---- tour: a short loop that shows the sheet and the scenes, for the website (not with reduced motion) ----
+  if (q.get('tour') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const view = () => { const r = rootEl(); return r && r.shadowRoot && r.shadowRoot.querySelector('#view'); };
+    const span = () => { const r = rootEl(); return r ? parseFloat(r.style.getPropertyValue('--np-span')) || 0 : 0; };
+    const glide = (top) => { const v = view(); if (v) v.scrollTo({ top, behavior: 'smooth' }); };
+    const tapScene = (i) => {
+      const v = view(), hv = v && v.querySelector('hui-view:not([np-hidden])');
+      const b = hv && hv.shadowRoot.querySelector('demo-scenes') && hv.shadowRoot.querySelector('demo-scenes').shadowRoot.querySelectorAll('button')[i];
+      if (b) { b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 320 }); b.click(); }
+    };
+    (async () => {
+      await wait(3500);
+      for (;;) {
+        tapScene(2); await wait(2600);              // Day time: the lamps (and the windows) go up
+        glide(span() + 1); await wait(3200);        // the sheet slides up: the rooms
+        glide(span() + 220); await wait(2400);      // a little further down the list
+        glide(1); await wait(3000);                 // back down: the house
+        tapScene(0); await wait(3400);              // Cozy time again
+      }
+    })();
+  }
 </script>
 </body>
 </html>

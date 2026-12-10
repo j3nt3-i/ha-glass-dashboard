@@ -51,7 +51,36 @@
   .btn:hover { text-decoration: none; background: rgba(255,255,255,.1); }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
   .btn.primary:hover { background: #a3b0ff; }
-  .shot-hero { margin: 44px auto 0; border-radius: 28px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 120px rgba(0,0,0,.5); }
+  /* the hero: four phones that rise in one by one and then float gently; the first is the live demo */
+  .hero-phones { display: flex; justify-content: center; align-items: flex-start; gap: clamp(12px, 2vw, 28px); margin: 48px auto 0; }
+  .hero-phones .ph { flex: 0 0 auto; width: clamp(150px, 19vw, 260px); animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+  .hero-phones .ph:nth-child(2) { animation-delay: .12s; margin-top: 40px; }
+  .hero-phones .ph:nth-child(3) { animation-delay: .24s; margin-top: 16px; }
+  .hero-phones .ph:nth-child(4) { animation-delay: .36s; margin-top: 56px; }
+  .screen { position: relative; aspect-ratio: 390 / 844; border-radius: 13% / 6%; overflow: hidden; background: #111;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 0 0 6px #1b1e24, 0 0 0 7px rgba(255,255,255,.1), 0 30px 80px rgba(0,0,0,.55); }
+  .screen img { width: 100%; height: 100%; object-fit: cover; }
+  .screen iframe { position: absolute; left: 0; top: 0; width: 390px; height: 844px; border: 0; transform-origin: 0 0; transform: scale(var(--k, .6)); pointer-events: none; }
+  .screen .poster { position: absolute; inset: 0; transition: opacity .8s; }
+  .screen.ready .poster { opacity: 0; }
+  .ph { position: relative; }
+  .live-badge { position: absolute; left: 50%; bottom: -34px; translate: -50% 0; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 6px; }
+  .live-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3ddbb4; box-shadow: 0 0 0 3px rgba(61,219,180,.2); animation: pulse 2s ease-in-out infinite; }
+  .float { animation: float 7s ease-in-out infinite alternate; }
+  .ph:nth-child(2) .float, .phones > :nth-child(2) .float { animation-duration: 8s; animation-delay: -3s; }
+  .ph:nth-child(3) .float { animation-duration: 6.5s; animation-delay: -1.5s; }
+  .ph:nth-child(4) .float { animation-duration: 7.5s; animation-delay: -5s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(40px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes float { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(61,219,180,0); } }
+  /* sections and pictures come in softly as you scroll to them (only when JavaScript runs) */
+  html.js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+  html.js [data-reveal].in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-phones .ph, .float, .live-badge::before { animation: none !important; }
+    html.js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  }
 
   section { padding: 88px 0 0; }
   section > .wrap > h2, .split h2 { font-size: clamp(26px, 3.6vw, 40px); line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 12px; }
@@ -59,9 +88,9 @@
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
   .split.rev { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   .split.rev .text { order: 2; }
-  .phones { display: flex; gap: 18px; justify-content: center; }
-  .phones img { width: min(260px, 46%); border-radius: 30px; border: 1px solid var(--line); box-shadow: 0 24px 70px rgba(0,0,0,.45); }
-  .phones img:nth-child(2) { margin-top: 48px; }
+  .phones { display: flex; gap: 18px; justify-content: center; align-items: flex-start; }
+  .phones > div { width: min(260px, 46%); }
+  .phones > div:nth-child(2) { margin-top: 48px; }
   ul.points { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
   ul.points li { padding-left: 28px; position: relative; color: var(--ink-2); }
   ul.points li::before { content: ""; position: absolute; left: 4px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #a8b4ff, #7de3c8); }
@@ -97,6 +126,8 @@
     header.top nav { gap: 14px; }
     .wrap { padding: 0 16px; }
     .hero { padding-top: 28px; }
+    .hero-phones .ph { width: clamp(140px, 40vw, 220px); }
+    .hero-phones .ph:nth-child(n+3) { display: none; }
   }
   @media (max-width: 520px) { header.top nav a.hide-s { display: none; } header.top .brand { white-space: nowrap; } }
 </style>
@@ -122,11 +153,18 @@
       <a class="btn primary" href="demo/playground.html">Try it in your browser</a>
       <a class="btn" href="https://github.com/j3nt3-i/ha-glass-dashboard#install">Install with HACS</a>
     </div>
-    <div class="shot-hero"><img src="docs/images/overview.jpg" width="2586" height="1386" alt="Four phone screens: the home page with scene tiles on a glass sheet over a drawn house at dusk; the same home page as a glass page with rooms and lamps; the vacuum tab; the music tab with radio stations and a mini player."></div>
+    <div class="hero-phones">
+      <div class="ph"><div class="float"><div class="screen" id="live">
+        <img class="poster" src="docs/images/sheet-low.jpg" width="780" height="1688" alt="The home page: scene tiles on a glass sheet over a drawn house at dusk.">
+      </div></div><span class="live-badge">Live demo</span></div>
+      <div class="ph"><div class="float"><div class="screen"><img src="docs/images/page-home.jpg" width="780" height="1688" alt="The same home page as a glass page with rooms and lamps."></div></div></div>
+      <div class="ph"><div class="float"><div class="screen"><img src="docs/images/page-vacuum.jpg" width="780" height="1688" alt="The vacuum tab: battery, bin and status, the robot, Clean and Dock."></div></div></div>
+      <div class="ph"><div class="float"><div class="screen"><img src="docs/images/page-music.jpg" width="780" height="1688" alt="The music tab: radio stations, playlists and the mini player."></div></div></div>
+    </div>
   </div>
 
   <section id="layouts">
-    <div class="wrap split">
+    <div class="wrap split" data-reveal>
       <div class="text">
         <h2>A page when you want one</h2>
         <p class="lead">Without a picture, your dashboard becomes a normal scrolling page. The greeting is its big title,
@@ -139,14 +177,14 @@
         </ul>
       </div>
       <div class="phones">
-        <img src="docs/images/page-home.jpg" width="780" height="1688" loading="lazy" alt="Glass page with a greeting, scene tiles and the living room lamps over a colourful backdrop.">
-        <img src="docs/images/page-scrolled.jpg" width="780" height="1688" loading="lazy" alt="The same page scrolled: the header has turned into frosted glass.">
+        <div><div class="float"><div class="screen"><img src="docs/images/page-home.jpg" width="780" height="1688" loading="lazy" alt="Glass page with a greeting, scene tiles and the living room lamps over a colourful backdrop."></div></div></div>
+        <div><div class="float"><div class="screen"><img src="docs/images/page-scrolled.jpg" width="780" height="1688" loading="lazy" alt="The same page scrolled: the header has turned into frosted glass."></div></div></div>
       </div>
     </div>
   </section>
 
   <section>
-    <div class="wrap split rev">
+    <div class="wrap split rev" data-reveal>
       <div class="text">
         <h2>A sheet over your own picture</h2>
         <p class="lead">Give it a picture, a photo of your garden or a drawing of your house, and the content moves onto a
@@ -158,8 +196,8 @@
         </ul>
       </div>
       <div class="phones">
-        <img src="docs/images/sheet-low.jpg" width="780" height="1688" loading="lazy" alt="The sheet resting low over a drawing of a house at dusk, showing the scene tiles.">
-        <img src="docs/images/sheet-high.jpg" width="780" height="1688" loading="lazy" alt="The sheet slid up: rooms with lamp tiles on frosted glass, a strip of the drawing above.">
+        <div><div class="float"><div class="screen"><img src="docs/images/sheet-low.jpg" width="780" height="1688" loading="lazy" alt="The sheet resting low over a drawing of a house at dusk, showing the scene tiles."></div></div></div>
+        <div><div class="float"><div class="screen"><img src="docs/images/sheet-high.jpg" width="780" height="1688" loading="lazy" alt="The sheet slid up: rooms with lamp tiles on frosted glass, a strip of the drawing above."></div></div></div>
       </div>
     </div>
   </section>
@@ -170,7 +208,7 @@
       <p class="lead">The picture can change with the world outside. This house is drawn in 14 kinds of weather at 4 times
         of day; a small script picks the drawing from Home Assistant's weather, the height of the sun and the snow on the
         ground, and glass-sheet shows it behind the glass.</p>
-      <div class="wide"><img src="docs/images/weather.jpg" width="3213" height="1386" loading="lazy" alt="Five phones with the same house: sunny day, rain at dusk, snow, fog at dawn and a clear night with lit windows."></div>
+      <div class="wide" data-reveal><img src="docs/images/weather.jpg" width="3213" height="1386" loading="lazy" alt="Five phones with the same house: sunny day, rain at dusk, snow, fog at dawn and a clear night with lit windows."></div>
       <div class="cta" style="justify-content:flex-start">
         <a class="btn primary" href="demo/playground.html#bg=house">Pick the weather yourself</a>
         <a class="btn" href="demo/playground.html#wx=rainy&amp;elev=-3">See it rain</a>
@@ -183,7 +221,7 @@
     <div class="wrap">
       <h2>Cards that belong together</h2>
       <p class="lead">Use them with glass-sheet or on any dashboard you already have.</p>
-      <div class="cards">
+      <div class="cards" data-reveal>
         <div class="tile">
           <img src="docs/images/card-vacuum.jpg" width="780" height="1160" loading="lazy" alt="Vacuum card: battery, bin and status, a drawn robot, and Clean and Dock buttons.">
           <h3>Robot vacuum</h3>
@@ -211,7 +249,7 @@
     <div class="wrap">
       <h2>Install</h2>
       <p class="lead">Needs Home Assistant 2026.3 or newer. One file holds every component.</p>
-      <div class="install">
+      <div class="install" data-reveal>
         <div class="step">
           <h3>1. Add it with HACS</h3>
           <ol>
@@ -244,5 +282,30 @@ views:
     <span><a href="https://github.com/j3nt3-i/ha-glass-dashboard">GitHub</a> · <a href="https://github.com/j3nt3-i/ha-glass-dashboard/issues">Issues</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  'use strict';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // soft reveal while scrolling
+  document.documentElement.classList.add('js');
+  const els = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach((el) => io.observe(el));
+  } else els.forEach((el) => el.classList.add('in'));
+  // the live demo in the first phone: loads after the page, the screenshot stays until its house is in
+  const live = document.getElementById('live');
+  if (!live || reduce) return;
+  const fit = () => live.style.setProperty('--k', (live.clientWidth / 390).toFixed(4));
+  new ResizeObserver(fit).observe(live); fit();
+  addEventListener('load', () => setTimeout(() => {
+    const f = document.createElement('iframe');
+    f.title = 'Live demo: the dashboard plays by itself'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+    f.src = 'demo/phone.html?tour=1&house=rainy-dusk&wx=rainy&temp=9&hour=19';
+    addEventListener('message', (e) => { if (e.source === f.contentWindow && e.data && e.data.type === 'glass-demo-ready') setTimeout(() => live.classList.add('ready'), 2500); });
+    live.insertBefore(f, live.firstChild);
+  }, 400));
+})();
+</script>
 </body>
 </html>
