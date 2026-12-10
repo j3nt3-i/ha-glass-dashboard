@@ -1607,6 +1607,22 @@
     .charging .top .led { opacity: 1; animation: rb-led 2s ease-in-out infinite; }
     .full .top .led { opacity: 1; }
     .top.noled .led { display: none; }
+    /* seen live: it backs out of its dock and drives straight up over the tiles, which fade, then the map comes in. Back
+       home it comes down from the top over the map, the map fades and the tiles return. (translate on its own, so the
+       layout's !important transform stays.) While it comes back the card keeps the map and lays the robot over it. */
+    .leaving .top { animation: rb-leave 2.4s forwards; }
+    .leaving .hero .stats { animation: rb-tiles-out 2.4s forwards; }
+    .arriving .hero { display: flex; flex-direction: column; position: absolute; inset: 0; padding: 20px 18px 0; box-sizing: border-box; pointer-events: none; z-index: 1; }
+    .arriving .hero .stats, .arriving .hero .fans { visibility: hidden; }
+    .arriving .top { animation: rb-arrive 2.4s both; }
+    .arriving .map > img { animation: rb-map-out 2.4s forwards; }
+    .back .hero .stats { animation: rb-tiles-in .6s ease-out both; }
+    .leaving .top .led, .arriving .top .led { opacity: 0 !important; animation: none !important; }
+    @keyframes rb-leave { 0% { translate: 0 0; animation-timing-function: ease-out; } 12% { translate: 0 6%; animation-timing-function: ease-in; } 100% { translate: 0 -175%; } }
+    @keyframes rb-arrive { 0% { translate: 0 -175%; animation-timing-function: ease-out; } 82% { translate: 0 5%; animation-timing-function: ease-in-out; } 100% { translate: 0 0; } }
+    @keyframes rb-tiles-out { 0%, 48% { opacity: 1; transform: none; } 68%, 100% { opacity: 0; transform: translateY(-8px) scale(.97); } }
+    @keyframes rb-tiles-in { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes rb-map-out { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
     /* tiles share the row; a tile without an entity is hidden */
     .stats { display: flex !important; } .stats > .stat { flex: 1 1 0; }
 
@@ -1738,7 +1754,7 @@
       $('.start').addEventListener('click', () => { this._go(); openP(false); });
       // tap the picture to peek at the map (and tap again to follow the robot); it falls back by itself after a minute
       this._gestures($('.map'));
-      $('.map').addEventListener('click', () => { if (this._moved) { this._moved = false; return; } const st = this._hass && this._hass.states[this._c.entity];
+      $('.map').addEventListener('click', () => { if (this._moved) { this._moved = false; return; } if (this._arriveTill > Date.now()) return; const st = this._hass && this._hass.states[this._c.entity];
         if (st && ['cleaning', 'returning', 'paused'].includes(st.state)) return;
         if (!this._pic) return;   // no map: nothing to peek at
         this._peek = ((this._peek || 0) + 1) % 3; clearTimeout(this._peekT);
@@ -1777,6 +1793,10 @@
     disconnectedCallback() {
       if (this._mapT) { clearInterval(this._mapT); this._mapT = null; }
       clearTimeout(this._peekT);
+      // (a drive-off or drive-in in progress: stopped, so no timer renders this card while it is away)
+      clearTimeout(this._leaveT); clearTimeout(this._arriveT); clearTimeout(this._backT); this._leaveTill = this._arriveTill = 0;
+      this._idleWas = this._runWas = undefined;   // (back on screen later: no replay of what happened meanwhile)
+      const c = this.shadowRoot && this.shadowRoot.querySelector('.card'); if (c) c.classList.remove('leaving', 'arriving', 'back');
       if (!this._onScroll) return;
       window.removeEventListener('scroll', this._onScroll, { capture: true });
       window.removeEventListener('resize', this._onScroll);
@@ -1892,7 +1912,7 @@
       const snap = () => { const a = [...pts.values()]; const v = this._v || { s: 1, tx: 0, ty: 0 };
         start = { v: Object.assign({}, v), a: a.map((p) => ({ x: p.x, y: p.y })), d: a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0,
           m: a.length > 1 ? { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 } : { x: a[0].x, y: a[0].y } }; };
-      mp.addEventListener('pointerdown', (e) => { if (!this.shadowRoot.querySelector('.card.working')) return;
+      mp.addEventListener('pointerdown', (e) => { if (!this.shadowRoot.querySelector('.card.working') || this._arriveTill > Date.now()) return;
         pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { mp.setPointerCapture(e.pointerId); } catch (err) {} if (pts.size === 1) this._moved = false; snap();
         const i = im(); if (i) i.style.transition = 'none'; });
       mp.addEventListener('pointermove', (e) => { if (!pts.has(e.pointerId) || !start) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1926,7 +1946,27 @@
       const pic = m && !NONE.includes(m.state) ? m.attributes.entity_picture : null;
       if (!pic && this._peek) { this._peek = 0; clearTimeout(this._peekT); }
       // the map while it is busy, or when tapped to peek; without a map picture the tiles stay, also while it runs
-      const idle = !this._peek && (!running || !pic);
+      const idleNow = !this._peek && (!running || !pic);
+      // seen live: the robot drives off (up, over the tiles) before the map comes in, and comes back from the top over
+      // the map once it has docked; meanwhile the card keeps the layout it had
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stopLeave = () => { clearTimeout(this._leaveT); this._leaveTill = 0; card.classList.remove('leaving'); };
+      const stopArrive = () => { clearTimeout(this._arriveT); this._arriveTill = 0; card.classList.remove('arriving'); };
+      if (this._idleWas === true && !idleNow && running && this._arriveTill > Date.now()) stopArrive();   // off again while coming back: straight to the map
+      else if (this._idleWas === true && !idleNow && running && !calm) {
+        stopArrive(); this._leaveTill = Date.now() + 2400; card.classList.add('leaving');
+        this._leaveT = setTimeout(() => { stopLeave(); if (this.isConnected) this._render(); }, 2450);
+      }
+      const home = s === 'docked' || ssv === 'charging' || ssv === 'charging_complete';   // (not when it stops or gets stuck in a room)
+      if (this._idleWas === false && idleNow && this._runWas && !running && home && pic && !calm) {
+        stopLeave(); this._arriveTill = Date.now() + 2400; card.classList.add('arriving');
+        this._arriveT = setTimeout(() => {
+          stopArrive(); card.classList.add('back'); clearTimeout(this._backT);
+          this._backT = setTimeout(() => card.classList.remove('back'), 700); if (this.isConnected) this._render();
+        }, 2450);
+      }
+      this._idleWas = idleNow; this._runWas = running;
+      const idle = (idleNow || this._leaveTill > Date.now()) && !(this._arriveTill > Date.now());
       card.classList.toggle('idle', idle);
       const batId = this._ent('battery');
       const bat = batId ? this._num(batId) : (typeof attrs.battery_level === 'number' ? attrs.battery_level : null);
@@ -3010,8 +3050,9 @@
       if (nav) { nav.style.transition = 'translate 380ms cubic-bezier(.2,.8,.2,1)'; nav.style.translate = open ? '0 110%' : ''; }
     }
     _place() {
-      const nav = this._nav(), nb = nav && nav.getBoundingClientRect();
-      if (nb && nb.height) { this.style.setProperty('--mb', Math.round(innerHeight - nb.top + 8) + 'px'); return; }
+      // the tab bar sits at the bottom of the screen: its height, not its box (it slides away while the player page is open)
+      const nav = this._nav(), h = nav && nav.offsetHeight;
+      if (h) { this.style.setProperty('--mb', Math.round(h + 8) + 'px'); return; }
       const off = Number(this._c && this._c.bottom_offset);
       this.style.setProperty('--mb', 'calc(' + (Number.isFinite(off) ? off : 16) + 'px + env(safe-area-inset-bottom, 0px))');
     }
@@ -3037,8 +3078,10 @@
           const k = [a.app_name, a.media_title, a.media_artist].join('|'); if (!by.has(k)) by.set(k, []); by.get(k).push(e); });
         const isPlaying = (set) => set.some((e) => { const s = st(h, e); return !!s && s.state === 'playing'; });
         this._sess = [...by.values()].sort((x, y) => isPlaying(y) - isPlaying(x));
+        // (placed again whenever music starts: the tab bar it sits above may not have existed the first time)
+        const was = this.hasAttribute('active');
         this.toggleAttribute('active', this._sess.length > 0);
-        if (!this._placed) { this._placed = true; requestAnimationFrame(() => this._place()); }
+        if (!this._placed || (!was && this._sess.length)) { this._placed = true; requestAnimationFrame(() => this._place()); }
         const sheetOpen = this._cards.some((c) => c.el.isOpen) || (this._pcard && this._pcard.isOpen);
         if (!this._sess.length && this._page && !sheetOpen) this._open(false);
         if (this._page && this._mode === 'all' && this._sess.length === 1 && !sheetOpen) this._setMode('player', this._sess[0]);

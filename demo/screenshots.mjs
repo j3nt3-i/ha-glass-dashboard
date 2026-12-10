@@ -30,6 +30,9 @@ if (!CHROME) { console.error('Chrome not found: set CHROME=/path/to/chrome'); pr
 const W = 390, H = 844, SCALE = 2;
 // path to an element inside the demo dashboard (through the shadow roots)
 const VIEW = `document.querySelector('home-assistant').shadowRoot.querySelector('home-assistant-main').shadowRoot.querySelector('hui-root').shadowRoot.querySelector('#view')`;
+// the card close-ups leave out what lies over the page: the header (menu, search, more), the tab bar and the status bar
+const HIDE_CHROME = `(() => { const st = document.createElement('style'); st.textContent = '.header, .np-nav { visibility: hidden !important; }';
+  ${VIEW}.getRootNode().appendChild(st); document.querySelectorAll('.ios-bar, .ios-home').forEach((e) => { e.style.visibility = 'hidden'; }); })()`;
 const SECTION = (i) => `(${VIEW}.querySelector('hui-view:not([np-hidden])').shadowRoot.querySelectorAll('hui-section')[${i}])`;
 const SHOTS = [
   { file: 'sheet-low.jpg', q: 'mode=sheet&view=home&house=partlycloudy-dusk&wx=partlycloudy&temp=11&hour=19' },
@@ -116,6 +119,7 @@ try {
     if (errs && errs.length) console.warn('  page errors:', errs);
     let clip = null;
     if (s.clip) {
+      await evaluate(HIDE_CHROME);
       const r = await evaluate(`(() => { const e = ${s.clip}; if (!e) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; })()`);
       if (!r) throw new Error('nothing to clip for ' + s.file);
       await sleep(400);

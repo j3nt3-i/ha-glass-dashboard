@@ -65,8 +65,7 @@
   .screen .poster { position: absolute; inset: 0; transition: opacity .8s; }
   .screen.ready .poster { opacity: 0; }
   .ph { position: relative; }
-  .live-badge { position: absolute; left: 50%; bottom: -34px; translate: -50% 0; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--ink-2);
-    display: inline-flex; align-items: center; gap: 6px; }
+  .hero .live-badge { max-width: none; margin: 28px 0 0; font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; justify-content: center; align-items: center; gap: 6px; }
   .live-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3ddbb4; box-shadow: 0 0 0 3px rgba(61,219,180,.2); animation: pulse 2s ease-in-out infinite; }
   .float { animation: float 7s ease-in-out infinite alternate; }
   .ph:nth-child(2) .float, .phones > :nth-child(2) .float { animation-duration: 8s; animation-delay: -3s; }
@@ -80,6 +79,7 @@
   html.js [data-reveal].in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) {
     .hero-phones .ph, .float, .live-badge::before { animation: none !important; }
+    .hero .live-badge { display: none; }   /* (no live demos then: the screenshots stay) */
     html.js [data-reveal] { opacity: 1; transform: none; transition: none; }
   }
 
@@ -155,13 +155,14 @@
       <a class="btn" href="https://github.com/j3nt3-i/ha-glass-dashboard#install">Install with HACS</a>
     </div>
     <div class="hero-phones">
-      <div class="ph"><div class="float"><div class="screen" id="live">
+      <div class="ph"><div class="float"><div class="screen" data-live="tour=1&amp;house=rainy-dusk&amp;wx=rainy&amp;temp=9&amp;hour=19">
         <img class="poster" src="docs/images/sheet-low.jpg" width="780" height="1688" alt="The home page: scene tiles on a glass sheet over a drawn house at dusk.">
-      </div></div><span class="live-badge">Live demo</span></div>
-      <div class="ph"><div class="float"><div class="screen"><img src="docs/images/page-home.jpg" width="780" height="1688" alt="The same home page as a glass page with rooms and lamps."></div></div></div>
-      <div class="ph"><div class="float"><div class="screen"><img src="docs/images/page-vacuum.jpg" width="780" height="1688" alt="The vacuum tab: battery, bin and status, the robot, Clean and Dock."></div></div></div>
-      <div class="ph"><div class="float"><div class="screen"><img src="docs/images/page-music.jpg" width="780" height="1688" alt="The music tab: radio stations, playlists and the mini player."></div></div></div>
+      </div></div></div>
+      <div class="ph"><div class="float"><div class="screen" data-live="tour=1&amp;mode=page&amp;hour=19"><img class="poster" src="docs/images/page-home.jpg" width="780" height="1688" alt="The same home page as a glass page with rooms and lamps."></div></div></div>
+      <div class="ph"><div class="float"><div class="screen" data-live="tour=vacuum&amp;mode=page&amp;view=vacuum&amp;hour=19"><img class="poster" src="docs/images/page-vacuum.jpg" width="780" height="1688" alt="The vacuum tab: battery, bin and status, the robot, Clean and Dock."></div></div></div>
+      <div class="ph"><div class="float"><div class="screen" data-live="tour=music&amp;mode=page&amp;view=music&amp;hour=19"><img class="poster" src="docs/images/page-music.jpg" width="780" height="1688" alt="The music tab: radio stations, playlists and the mini player."></div></div></div>
     </div>
+    <p class="live-badge">Live demos: they play by themselves</p>
   </div>
 
   <section id="layouts">
@@ -214,7 +215,7 @@
         <a class="btn primary" href="demo/playground.html#bg=house">Pick the weather yourself</a>
         <a class="btn" href="demo/playground.html#wx=rainy&amp;elev=-3">See it rain</a>
       </div>
-      <p class="caption">In the playground the drawing moves like on the real dashboard: rain, clouds, lightning, windows that follow the lamps, the cat, birds. That animation comes from <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a>, through glass-sheet's <code>np-header-host</code> hook. The scene and lamp tiles on the home page are Mushroom cards on the real dashboard (stand-ins in the demo).</p>
+      <p class="caption">In the playground the drawing moves like on the real dashboard: rain, clouds, lightning, windows that follow the lamps, the cat, birds. That animation comes from <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a>, through glass-sheet's <code>np-header-host</code> hook. The scene and lamp tiles on the home page are <a href="https://github.com/piitaya/lovelace-mushroom">Mushroom</a> cards on the real dashboard, with look-alikes in the demo; Mushroom is a separate install and glass-sheet works with any card.</p>
     </div>
   </section>
 
@@ -279,7 +280,7 @@ views:
 
 <footer>
   <div class="wrap">
-    <span>Made by <a href="https://github.com/j3nt3-i">Jente Insing</a> · MIT licensed · the house drawings are from <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a> and not part of the MIT-licensed code · not affiliated with Home Assistant</span>
+    <span>Made by <a href="https://github.com/j3nt3-i">Jente Insing</a> · MIT licensed · the house drawings are from <a href="https://github.com/j3nt3-i/mijn-huis-header">mijn-huis-header</a> and not part of the MIT-licensed code · the scene and lamp tiles copy <a href="https://github.com/piitaya/lovelace-mushroom">Mushroom</a> cards (look-alikes here; Mushroom is a separate install) · not affiliated with Home Assistant</span>
     <span><a href="https://github.com/j3nt3-i/ha-glass-dashboard">GitHub</a> · <a href="https://github.com/j3nt3-i/ha-glass-dashboard/issues">Issues</a></span>
   </div>
 </footer>
@@ -294,18 +295,20 @@ views:
     const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
     els.forEach((el) => io.observe(el));
   } else els.forEach((el) => el.classList.add('in'));
-  // the live demo in the first phone: loads after the page, the screenshot stays until its house is in
-  const live = document.getElementById('live');
-  if (!live || reduce) return;
-  const fit = () => live.style.setProperty('--k', (live.clientWidth / 390).toFixed(4));
-  new ResizeObserver(fit).observe(live); fit();
-  addEventListener('load', () => setTimeout(() => {
+  // the hero phones play live demos: each loads after the page (one after the other), its screenshot stays until it is in;
+  // phones hidden on a small screen load nothing
+  if (reduce) return;
+  const lives = [...document.querySelectorAll('.screen[data-live]')];
+  for (const sc of lives) { const fit = () => sc.style.setProperty('--k', (sc.clientWidth / 390).toFixed(4)); new ResizeObserver(fit).observe(sc); fit(); }
+  addEventListener('message', (e) => { const sc = lives.find((x) => x.firstChild && x.firstChild.contentWindow === e.source);
+    if (sc && e.data && e.data.type === 'glass-demo-ready') setTimeout(() => sc.classList.add('ready'), 2500); });
+  addEventListener('load', () => lives.forEach((sc, i) => setTimeout(() => {
+    if (!sc.offsetParent) return;
     const f = document.createElement('iframe');
     f.title = 'Live demo: the dashboard plays by itself'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
-    f.src = 'demo/phone.html?tour=1&house=rainy-dusk&wx=rainy&temp=9&hour=19';
-    addEventListener('message', (e) => { if (e.source === f.contentWindow && e.data && e.data.type === 'glass-demo-ready') setTimeout(() => live.classList.add('ready'), 2500); });
-    live.insertBefore(f, live.firstChild);
-  }, 400));
+    f.src = 'demo/phone.html?' + sc.dataset.live;
+    sc.insertBefore(f, sc.firstChild);
+  }, 400 + i * 900)));
 })();
 </script>
 </body>

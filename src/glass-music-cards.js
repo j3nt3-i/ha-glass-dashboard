@@ -972,8 +972,9 @@
       if (nav) { nav.style.transition = 'translate 380ms cubic-bezier(.2,.8,.2,1)'; nav.style.translate = open ? '0 110%' : ''; }
     }
     _place() {
-      const nav = this._nav(), nb = nav && nav.getBoundingClientRect();
-      if (nb && nb.height) { this.style.setProperty('--mb', Math.round(innerHeight - nb.top + 8) + 'px'); return; }
+      // the tab bar sits at the bottom of the screen: its height, not its box (it slides away while the player page is open)
+      const nav = this._nav(), h = nav && nav.offsetHeight;
+      if (h) { this.style.setProperty('--mb', Math.round(h + 8) + 'px'); return; }
       const off = Number(this._c && this._c.bottom_offset);
       this.style.setProperty('--mb', 'calc(' + (Number.isFinite(off) ? off : 16) + 'px + env(safe-area-inset-bottom, 0px))');
     }
@@ -999,8 +1000,10 @@
           const k = [a.app_name, a.media_title, a.media_artist].join('|'); if (!by.has(k)) by.set(k, []); by.get(k).push(e); });
         const isPlaying = (set) => set.some((e) => { const s = st(h, e); return !!s && s.state === 'playing'; });
         this._sess = [...by.values()].sort((x, y) => isPlaying(y) - isPlaying(x));
+        // (placed again whenever music starts: the tab bar it sits above may not have existed the first time)
+        const was = this.hasAttribute('active');
         this.toggleAttribute('active', this._sess.length > 0);
-        if (!this._placed) { this._placed = true; requestAnimationFrame(() => this._place()); }
+        if (!this._placed || (!was && this._sess.length)) { this._placed = true; requestAnimationFrame(() => this._place()); }
         const sheetOpen = this._cards.some((c) => c.el.isOpen) || (this._pcard && this._pcard.isOpen);
         if (!this._sess.length && this._page && !sheetOpen) this._open(false);
         if (this._page && this._mode === 'all' && this._sess.length === 1 && !sheetOpen) this._setMode('player', this._sess[0]);

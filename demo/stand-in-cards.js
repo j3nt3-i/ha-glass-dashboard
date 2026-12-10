@@ -2,7 +2,7 @@
 // The real dashboard uses Mushroom template cards for the scenes and Mushroom light cards for the rooms; these copy
 // their look closely enough for the demo and the screenshots, with the same glass colours from glass-sheet:
 //   - demo-scenes: a row of scene tiles you swipe sideways; a tap switches the lights of that scene;
-//   - demo-room: a room title with its temperature and a power button, and a light tile with a brightness slider per lamp.
+//   - demo-room: a room title, its temperature on the right next to a power button, and a light tile with a brightness slider per lamp.
 // They talk to the fake hass of phone.html through callService('light', 'turn_on' | 'turn_off' | 'toggle', ...) and
 // callService('scene', 'turn_on', ...).
 (() => {
@@ -61,8 +61,8 @@
         :host { display: block; }
         .head { display: flex; align-items: center; gap: 10px; padding: 14px 4px 6px; }
         .head h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; color: var(--primary-text-color); }
-        .head span { font-size: 15px; color: var(--secondary-text-color); }
-        .pw { margin-left: auto; width: 36px; height: 36px; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer; --mdc-icon-size: 22px;
+        .head span { margin-left: auto; font-size: 15px; color: var(--secondary-text-color); }
+        .pw { margin-left: -4px; width: 36px; height: 36px; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer; --mdc-icon-size: 22px;
           background: none; color: rgb(189, 189, 189); transition: transform 120ms ease-out, color 250ms; -webkit-tap-highlight-color: transparent; }
         .pw.on { color: rgb(255, 193, 7); }
         .pw:active { transform: scale(.92); }

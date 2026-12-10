@@ -18,7 +18,10 @@
     &backdrop=aurora|gradient|none &colors=<c1,c2,c3,c4> (page mode)
     &greeting=0 &date=0 &weather=0 &lights=0 (switch parts of the greeting off)
     &wind=0|1|2 (the house: calm, windy, storm) &animate=0 (the house drawing stands still)
-    &tour=1 (plays by itself, for the website: the sheet slides up and down and scenes are tapped)
+    &tour=1 | home (plays by itself, for the website: scenes are tapped, the sheet or page scrolls)
+    &tour=vacuum (with &view=vacuum: Clean, two rooms picked, the robot drives off and cleans on a drawn map, then docks)
+    &tour=music (with &view=music: nothing plays, a station is started on Downstairs, the mini player comes up, the
+      Now playing page opens and closes, a playlist follows, then it stops)
     &device=none (no iPhone status bar, notch and home indicator; by default the page acts like an iPhone, with its
       safe areas: 59px at the top, 34px at the bottom)
   The playground (demo/playground.html) changes all of this live through window.demo.set({...}) in this frame.
@@ -81,6 +84,18 @@
   if (IPHONE) { document.documentElement.classList.add('iphone'); for (const el of document.querySelectorAll('.ios-bar, .ios-home')) el.hidden = false; }
   // (in a desktop browser env(safe-area-inset-*) is 0: glass-sheet's CSS gets the pretend iPhone's safe areas instead)
   const SAFE = (css) => (IPHONE ? css.replace(/env\(safe-area-inset-top(?:,\s*0px)?\)/g, 'var(--demo-safe-top, 0px)').replace(/env\(safe-area-inset-bottom(?:,\s*0px)?\)/g, 'var(--demo-safe-bottom, 0px)') : css);
+  // the same for every card: a style in a shadow root that uses the safe areas (the music player's Now playing page,
+  // the sheets at the bottom) gets the pretend iPhone's, as it would on a real one
+  if (IPHONE) {
+    const fix = (root) => root.querySelectorAll('style').forEach((st) => {
+      if (!st.dataset.demoSafe && st.textContent.includes('env(safe-area')) { st.dataset.demoSafe = '1'; st.textContent = SAFE(st.textContent); } });
+    const attach = Element.prototype.attachShadow;
+    Element.prototype.attachShadow = function (o) {
+      const r = attach.call(this, o);
+      new MutationObserver(() => fix(r)).observe(r, { childList: true, subtree: true }); queueMicrotask(() => fix(r));
+      return r;
+    };
+  }
   let WIND = Math.max(0, Math.min(2, Number(q.get('wind')) || 0));
   const ANIMATE = q.get('animate') !== '0';
   // the greeting's weather and time of day, so a screenshot can match its picture
@@ -150,6 +165,7 @@
     'sensor.demo_robot_status': S('charging', {}),
     'sensor.demo_robot_current_room': S('unknown', {}),
     'sensor.demo_robot_cleaning_progress': S('0', { unit_of_measurement: '%' }),
+    'image.demo_robot_map': S('2026-12-01T18:00:00', { friendly_name: 'Map', entity_picture: '' }),   // (filled in below)
     'select.demo_robot_cleaning_mode': S('vacuum', { options: ['vacuum', 'mop', 'vac_and_mop', 'customized'] }),
     'switch.demo_robot_dust_collection': S('on', {}),
     'switch.demo_robot_do_not_disturb': S('on', {}),
@@ -207,6 +223,8 @@
       else if (domain === 'media_player' && service === 'volume_set') ids(d).forEach((e) => setState(e, null, { volume_level: d.volume_level }));
       else if (domain === 'select' && service === 'select_option') ids(d).forEach((e) => setState(e, d.option));
       else if (domain === 'vacuum' && service === 'set_fan_speed') ids(d).forEach((e) => setState(e, null, { fan_speed: d.fan_speed }));
+      else if (domain === 'vacuum') robot.call(service, d);
+      else if (domain === 'media_player' && ['play_media', 'turn_off', 'media_play_pause', 'media_play', 'media_pause'].includes(service)) media(service, d);
       else if (domain === 'scene' && service === 'turn_on') ids(d).forEach(applyScene);
       else if (['light', 'switch', 'homeassistant'].includes(domain)) {
         // a lamp changed by hand: the scene no longer holds
@@ -223,6 +241,103 @@
     },
     callWS() { return Promise.resolve(); }, callApi() { return Promise.resolve(); }, hassUrl: (p) => p || '', localize: (k) => k,
   });
+
+  // ---- the robot: a drawn floor plan (in the card's plan style) with the robot and the strip it has cleaned ----
+  const ROOMS = { living_room: ['Living room', 20, 20, 200, 200], kitchen: ['Kitchen', 220, 20, 120, 140], hallway: ['Hallway', 220, 160, 120, 220], study: ['Study', 20, 220, 200, 160] };
+  const HUB = [280, 235], DOCK = [300, 352];
+  const DOOR = { kitchen: [[280, 168]], living_room: [[280, 168], [280, 86], [236, 86], [206, 86]], study: [[236, 326], [206, 326]], hallway: [] };
+  // the openings the robot drives through (its routes in DOOR go through their middles)
+  const OPENINGS = [{ x: 220, a: 66, b: 106 }, { y: 160, a: 252, b: 308 }, { x: 220, a: 306, b: 346 }];
+  // a room's walls (3px inside its edge, so neighbours show a double wall) with the openings left out
+  const walls = ([, x, y, w, h]) => {
+    const L = x + 3, R = x + w - 3, T = y + 3, B = y + h - 3;
+    const cut = (vert, at, from, to) => {
+      let segs = [[from, to]];
+      for (const o of OPENINGS) if ((vert ? o.x : o.y) != null && Math.abs((vert ? o.x : o.y) - at) <= 3)
+        segs = segs.flatMap(([p0, p1]) => [[p0, Math.min(p1, o.a)], [Math.max(p0, o.b), p1]]).filter(([p0, p1]) => p1 - p0 > 1);
+      return segs.map(([p0, p1]) => vert ? 'M' + at + ' ' + p0 + 'V' + p1 : 'M' + p0 + ' ' + at + 'H' + p1).join('');
+    };
+    return cut(false, T, L, R) + cut(false, B, L, R) + cut(true, L, T, B) + cut(true, R, T, B);
+  };
+  const roomAt = (p) => Object.keys(ROOMS).find((k) => { const r = ROOMS[k]; return p[0] >= r[1] && p[0] <= r[1] + r[3] && p[1] >= r[2] && p[1] <= r[2] + r[4]; }) || '';
+  const stripes = (k) => { const [, x, y, w, h] = ROOMS[k], pts = []; let i = 0;
+    for (let yy = y + 16; yy <= y + h - 14; yy += 15, i++) { const a = [x + 16, yy], b = [x + w - 16, yy]; pts.push(...(i % 2 ? [b, a] : [a, b])); } return pts; };
+  const mapSvg = (trail, at) => {
+    let g = '';
+    for (let v = 0; v <= 400; v += 20) { const o = v % 40 ? 0.05 : 0.11; if (v <= 360) g += '<path d="M' + v + ' 0V400" stroke="rgba(90,200,255,' + o + ')"/>'; g += '<path d="M0 ' + v + 'H360" stroke="rgba(90,200,255,' + o + ')"/>'; }
+    const rooms = Object.values(ROOMS).map(([, x, y, w, h]) => '<rect x="' + (x + 3) + '" y="' + (y + 3) + '" width="' + (w - 6) + '" height="' + (h - 6) + '" fill="rgba(79,200,255,.11)"/>').join('') +
+      OPENINGS.map((o) => o.x != null ? '<rect x="' + (o.x - 3) + '" y="' + o.a + '" width="6" height="' + (o.b - o.a) + '" fill="rgba(79,200,255,.11)"/>' : '<rect x="' + o.a + '" y="' + (o.y - 3) + '" width="' + (o.b - o.a) + '" height="6" fill="rgba(79,200,255,.11)"/>').join('') +
+      '<path d="' + Object.values(ROOMS).map(walls).join('') + '" fill="none" stroke="rgba(111,224,255,.55)" stroke-width="2" stroke-linecap="round"/>';
+    const labels = Object.values(ROOMS).map(([n, x, y, w, h]) => '<text x="' + (x + w / 2) + '" y="' + (y + h / 2) + '">' + n + '</text>').join('');
+    const line = trail.length > 1 ? '<polyline points="' + trail.map((p) => p[0].toFixed(0) + ',' + p[1].toFixed(0)).join(' ') + '" fill="none" stroke-linecap="round" stroke-linejoin="round" ' : '';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="400" viewBox="0 0 360 400">' +
+      '<defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>' + g + rooms +
+      (line ? line + 'stroke="rgba(111,224,255,.2)" stroke-width="15"/>' + line + 'stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>' : '') +
+      '<rect x="20" y="20" width="320" height="360" fill="none" stroke="#2fb8ff" stroke-width="8" filter="url(#glow)"/><rect x="20" y="20" width="320" height="360" fill="none" stroke="#6fe0ff" stroke-width="4"/>' +
+      '<g font-family="Roboto, sans-serif" font-weight="700" font-size="15" fill="#fff" text-anchor="middle" dominant-baseline="middle" opacity=".9">' + labels + '</g>' +
+      '<rect x="288" y="364" width="24" height="10" rx="3" fill="rgba(61,220,132,.9)"/>' +
+      '<circle cx="' + at[0] + '" cy="' + at[1] + '" r="17" fill="rgba(111,224,255,.25)"/><circle cx="' + at[0] + '" cy="' + at[1] + '" r="8" fill="#fff" stroke="#2fb8ff" stroke-width="3"/></svg>');
+  };
+  const robot = {
+    at: DOCK.slice(), trail: [], route: [], planned: 1, done: 0, timer: null, mode: 'docked',
+    paint() {
+      const k = roomAt(this.at);
+      states['image.demo_robot_map'] = S(new Date().toISOString(), { friendly_name: 'Map', entity_picture: mapSvg(this.trail, this.at) });
+      states['sensor.demo_robot_current_room'] = S(this.mode === 'docked' || !k ? 'unknown' : ROOMS[k][0], {});
+      states['sensor.demo_robot_cleaning_progress'] = S(this.mode === 'docked' ? 0 : Math.min(100, Math.round(this.done / this.planned * 100)), { unit_of_measurement: '%' });
+    },
+    set(vac, status) { setState('vacuum.demo_robot', vac); states['sensor.demo_robot_status'] = S(status, {}); },
+    call(service, d) {
+      if (service === 'clean_area' || service === 'start') {
+        if (this.mode === 'paused') { this.mode = 'cleaning'; this.set('cleaning', 'cleaning'); this.run(); return; }
+        const areas = service === 'clean_area' ? [].concat(d.cleaning_area_id || []) : Object.keys(ROOMS);
+        const k0 = roomAt(this.at); this.route = [...(DOOR[k0] || []).slice().reverse(), HUB.slice()];   // (out of the room it is in, through its door)
+        for (const a of areas) if (ROOMS[a]) this.route.push(...DOOR[a], ...stripes(a), ...DOOR[a].slice().reverse());
+        this.route.push(HUB.slice(), DOCK.slice());
+        this.planned = this.route.reduce((t, p, i, r) => t + (i ? Math.hypot(p[0] - r[i - 1][0], p[1] - r[i - 1][1]) : 0), 0) || 1;
+        this.done = 0; this.trail = [this.at.slice()]; this.mode = 'cleaning'; this.set('cleaning', 'cleaning'); this.run();
+      } else if (service === 'pause') { this.mode = 'paused'; this.set('paused', 'paused'); clearInterval(this.timer); this.timer = null; }
+      else if (service === 'return_to_base' || service === 'stop') {
+        const k = roomAt(this.at); this.route = [...(DOOR[k] || []).slice().reverse(), HUB.slice(), DOCK.slice()];
+        this.mode = 'returning'; this.set('returning', 'returning_home'); this.run();
+      }
+      this.paint();
+    },
+    run() { if (!this.timer) this.timer = setInterval(() => this.step(), 200); },
+    step() {
+      let left = 18;   // px per step (90 px a second)
+      while (left > 0 && this.route.length) {
+        const t = this.route[0], dx = t[0] - this.at[0], dy = t[1] - this.at[1], dd = Math.hypot(dx, dy);
+        if (dd <= left) { this.at = t.slice(); this.route.shift(); left -= dd; this.done += dd; }
+        else { this.at = [this.at[0] + dx / dd * left, this.at[1] + dy / dd * left]; this.done += left; left = 0; }
+      }
+      if (this.mode === 'cleaning') this.trail.push(this.at.slice());
+      if (!this.route.length) {
+        clearInterval(this.timer); this.timer = null; this.mode = 'docked'; this.set('docked', 'charging');
+        states['sensor.demo_robot_battery'] = S(86, { unit_of_measurement: '%', device_class: 'battery' });
+      }
+      this.paint(); push();
+    },
+  };
+  robot.paint();
+  // ---- the speakers: play_media on a speaker or a group plays on its members ----
+  const membersOf = (e) => { const g = groups.find((x) => x.entity === e); return g ? g.members.concat(e) : [e]; };
+  const media = (service, d) => {
+    for (const e of ids(d)) for (const m of membersOf(e)) {
+      if (!states[m]) continue;
+      const a = Object.assign({}, states[m].attributes);
+      if (service === 'play_media') {
+        const md = (d.extra && d.extra.metadata) || {};
+        Object.assign(a, { app_name: 'Default Media Receiver', media_title: md.title || 'Playing', media_artist: md.artist || '', media_content_id: d.media_content_id, media_content_type: 'music',
+          entity_picture: (md.images && md.images[0] && md.images[0].url) || '' });
+        states[m] = S('playing', a);
+      } else if (service === 'turn_off') states[m] = S('off', Object.assign(a, { media_title: undefined, media_artist: undefined, media_content_id: undefined, entity_picture: undefined, app_name: undefined }));
+      else if (states[m].state === 'playing' || states[m].state === 'paused') states[m] = S(service === 'media_pause' || (service === 'media_play_pause' && states[m].state === 'playing') ? 'paused' : 'playing', a);
+    }
+    // a group whose speakers are all off is off too
+    for (const g of groups) if (states[g.entity] && states[g.entity].state !== 'off' && g.members.every((m) => !states[m] || states[m].state === 'off'))
+      states[g.entity] = S('off', { friendly_name: states[g.entity].attributes.friendly_name, volume_level: states[g.entity].attributes.volume_level, supported_features: spk.supported_features, device_class: 'speaker' });
+  };
 
   // ---- the dashboard ----
   const speakers = [
@@ -253,7 +368,7 @@
     { name: 'Hallway', area: 'hallway', icon: 'mdi:door' },
     { name: 'Study', area: 'study', icon: 'mdi:desk' },
   ];
-  const vacuum = { type: 'glass-vacuum-card', entity: 'vacuum.demo_robot', name: 'Robot', map: false, rooms };
+  const vacuum = { type: 'glass-vacuum-card', entity: 'vacuum.demo_robot', name: 'Robot', map: 'image.demo_robot_map', map_style: 'image', rooms };
   const thermo = (e) => ({ type: 'glass-thermo-card', entity: e });
   const group = { type: 'glass-music-group-card', name: 'Downstairs', entities: ['media_player.kitchen_speaker', 'media_player.living_room_speaker'], group: 'media_player.downstairs_group', items };
   const config = {
@@ -333,7 +448,7 @@
     connectedCallback() {
       this.shadowRoot.innerHTML = '<style>.header{position:fixed;top:0;left:0;right:0;z-index:4;padding-top:' + SAFE('env(safe-area-inset-top)') + ';background:var(--app-header-background-color,#101e24);color:var(--app-header-text-color,#fff)}' +
         '.toolbar{height:56px;display:flex;align-items:center;gap:20px;padding:0 16px;font:400 20px var(--ha-font-family-body)}.toolbar .t{flex:1}.toolbar ha-icon{color:var(--sidebar-icon-color,currentColor)}' +
-        '#view{padding-top:56px}</style><div class="header"><div class="toolbar"><ha-icon icon="mdi:menu"></ha-icon><span class="t">' + config.title + '</span>' +
+        '#view{padding-top:56px}</style><div class="header"><div class="toolbar"><ha-icon icon="mdi:menu"></ha-icon><span class="t"></span>' +
         '<ha-icon icon="mdi:magnify"></ha-icon><ha-icon icon="mdi:dots-vertical"></ha-icon></div></div><div id="view"></div>';
       const idx = Math.max(0, config.views.findIndex((v) => v.path === VIEW));
       const v = document.createElement('hui-view'); v.index = idx; v.lovelace = lovelace; v.hass = this.hass;
@@ -427,25 +542,69 @@
   window.__demoReady = true;
   try { parent.postMessage({ type: 'glass-demo-ready' }, '*'); } catch (e) {}
 
-  // ---- tour: a short loop that shows the sheet and the scenes, for the website (not with reduced motion) ----
-  if (q.get('tour') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // ---- tours: short loops that play by themselves, for the website (not with reduced motion) ----
+  const TOUR = q.get('tour');
+  if (TOUR && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const view = () => { const r = rootEl(); return r && r.shadowRoot && r.shadowRoot.querySelector('#view'); };
+    const page = () => { const v = view(); const hv = v && v.querySelector('hui-view:not([np-hidden])'); return hv && hv.shadowRoot; };
+    const card = (sel, n) => { const p = page(); const c = p && p.querySelectorAll(sel)[n || 0]; return c && c.shadowRoot; };
     const span = () => { const r = rootEl(); return r ? parseFloat(r.style.getPropertyValue('--np-span')) || 0 : 0; };
     const glide = (top) => { const v = view(); if (v) v.scrollTo({ top, behavior: 'smooth' }); };
-    const tapScene = (i) => {
-      const v = view(), hv = v && v.querySelector('hui-view:not([np-hidden])');
-      const b = hv && hv.shadowRoot.querySelector('demo-scenes') && hv.shadowRoot.querySelector('demo-scenes').shadowRoot.querySelectorAll('button')[i];
-      if (b) { b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 320 }); b.click(); }
+    // a tap you can see: a soft dot where the finger lands, the button gives a little, then the click
+    const dot = document.createElement('style');
+    dot.textContent = '.tap-dot{position:fixed;z-index:99;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(255,255,255,.35);pointer-events:none;animation:tapdot .55s ease-out forwards}' +
+      '@keyframes tapdot{0%{transform:scale(.4);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(1.35);opacity:0}}';
+    document.head.appendChild(dot);
+    const tap = async (el) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect(), d = document.createElement('div');
+      d.className = 'tap-dot'; d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
+      document.body.appendChild(d); setTimeout(() => d.remove(), 700);
+      await wait(160);
+      el.animate([{ transform: 'scale(1)' }, { transform: 'scale(.95)' }, { transform: 'scale(1)' }], { duration: 300 });
+      el.click(); return true;
     };
     (async () => {
       await wait(3500);
-      for (;;) {
-        tapScene(2); await wait(2600);              // Day time: the lamps (and the windows) go up
-        glide(span() + 1); await wait(3200);        // the sheet slides up: the rooms
-        glide(span() + 220); await wait(2400);      // a little further down the list
-        glide(1); await wait(3000);                 // back down: the house
-        tapScene(0); await wait(3400);              // Cozy time again
+      if (TOUR === 'vacuum') {
+        const v = () => card('glass-vacuum-card');
+        for (;;) {
+          await tap(v() && v().querySelector('.go')); await wait(1400);            // Clean: the "Start cleaning" panel
+          await tap(v() && v().querySelector('.t-rooms')); await wait(700);       // Rooms
+          await tap(v() && v().querySelector('.room[data-i="0"]')); await wait(500);   // Kitchen
+          await tap(v() && v().querySelector('.room[data-i="1"]')); await wait(1000);  // Living room
+          await tap(v() && v().querySelector('.start')); await wait(20000);       // it drives off, the map comes in, it cleans
+          await tap(v() && v().querySelector('.dock'));                           // back to the dock
+          for (let i = 0; i < 60 && states['vacuum.demo_robot'].state !== 'docked'; i++) await wait(500);
+          await wait(4500);
+        }
+      } else if (TOUR === 'music') {
+        const off = () => { media('turn_off', { entity_id: speakers.map((x) => x.entity) }); push(); };
+        off();
+        const shelf = (n) => card('glass-music-shelf-card', n);
+        const mini = () => { const p = page(); return p && p.querySelector('glass-music-mini-player'); };
+        for (;;) {
+          await wait(1500);
+          await tap(shelf(0) && shelf(0).querySelector('.it[data-i="0"]')); await wait(1400);   // Morning Jazz: where should it play?
+          await tap(shelf(0) && shelf(0).querySelector('[data-pre="0"]')); await wait(900);     // Downstairs
+          await tap(shelf(0) && shelf(0).querySelector('.play')); await wait(3800);             // the mini player comes up
+          const m = mini();
+          if (m && await tap(m.shadowRoot.querySelector('.bar'))) { await wait(4200); if (m._open) m._open(false); }   // Now playing, and down again
+          await wait(2200);
+          await tap(shelf(1) && shelf(1).querySelector('.it[data-i="0"]')); await wait(1300);   // Lo-fi Focus
+          await tap(shelf(1) && shelf(1).querySelector('.play')); await wait(4500);             // the mini player takes its colour
+          off(); await wait(1500);
+        }
+      } else {
+        for (;;) {
+          const sc = (i) => { const c = card('demo-scenes'); return c && c.querySelectorAll('button')[i]; };
+          await tap(sc(2)); await wait(2600);         // Day time: the lamps (and the windows) go up
+          glide(span() + 1); await wait(3200);        // the sheet slides up (or the page scrolls): the rooms
+          glide(span() + 220); await wait(2400);      // a little further down the list
+          glide(1); await wait(3000);                 // back: the house
+          await tap(sc(0)); await wait(3400);         // Cozy time again
+        }
       }
     })();
   }

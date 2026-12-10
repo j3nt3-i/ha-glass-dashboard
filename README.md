@@ -114,6 +114,10 @@ Each view becomes a tab (its `icon` and `title` are used). Want your own picture
 - **Frontend internals.** glass-sheet hooks into parts of the Home Assistant dashboard frontend that are not a public
   API (`hui-root`, `ha-tab-group`, `partial-panel-resolver`). It was last checked on Home Assistant 2026.12 and may
   need an update after a frontend release. The cards only use the normal card API.
+- **Mushroom for the tiles.** The scene and lamp tiles on the home page copy the look of
+  [Mushroom](https://github.com/piitaya/lovelace-mushroom) cards (template and light cards), which the author's own
+  dashboard uses; the screenshots and the demo show look-alike stand-ins. Mushroom is not part of this package and not
+  needed for it: install it separately from HACS if you want that look. glass-sheet puts any card on glass.
 - **English UI.** Labels are in English for now. Translations are welcome.
 - **Your entity names.** The vacuum card finds its battery, status, map and other helpers on the vacuum's own device,
   the way the Roborock integration creates them. For other integrations, set them by hand. See each component's docs.

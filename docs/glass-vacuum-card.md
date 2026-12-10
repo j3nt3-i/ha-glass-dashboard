@@ -6,6 +6,7 @@ A robot vacuum card for Home Assistant, modelled on the Roborock app.
 
 - **Idle:** battery, bin and status tiles, with a top-down picture of the robot. A green LED pulses while it charges.
 - **Clean** opens a *Start cleaning* panel. Choose *Whole house* or *Rooms* (pick one or more), set suction and cleaning mode, then press **Start · Kitchen**, **Start · 2 rooms** and so on.
+- **Off it goes:** when it starts, the robot in the picture backs out of its dock and drives up over the tiles, which fade, before the map comes in. When it has docked again it comes back from the top over the map, and the tiles return. (Not with reduced motion.)
 - **While it cleans:** a live floor plan that follows the robot (swipe to pan, pinch to zoom), the percentage done next to the status (*Cleaning · Kitchen · 42% done*), and a mode bar (*Vacuum · Balanced ›*) for changing suction and mode. **Pause** and **Resume** are on the main button. The panel shows which rooms were picked. They are greyed out because they can't change mid-run, and the room the robot is in has a pulsing **Now** label.
 - **Dock** sends it home.
 - **Cog (robot panel):** switches for auto-empty, do not disturb and child lock, *Empty bin now* (tap twice to confirm), voice volume and maintenance counters. *All settings* opens Home Assistant's own dialog for the vacuum.
