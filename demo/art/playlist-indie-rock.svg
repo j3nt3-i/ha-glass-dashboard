@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Made-up playlist cover for the demo -->
+  <rect width="300" height="300" fill="#0369a1"/>
+  <circle cx="96" cy="110" r="78" fill="#fde047"/>
+  <circle cx="200" cy="150" r="82" fill="#f97316" style="mix-blend-mode:multiply"/>
+  <rect x="150" y="40" width="22" height="160" rx="4" fill="#0c4a6e" transform="rotate(28 161 120)"/>
+  <circle cx="132" cy="190" r="34" fill="#0c4a6e"/><circle cx="132" cy="190" r="10" fill="#fde047"/>
+  <text x="22" y="262" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="44" letter-spacing="-2" fill="#fff">Indie Rock</text>
+</svg>

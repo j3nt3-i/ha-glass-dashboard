@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Made-up playlist cover for the demo -->
+  <defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset=".55" stop-color="#14b8a6"/><stop offset="1" stop-color="#115e59"/></linearGradient></defs>
+  <rect width="300" height="300" fill="url(#b)"/>
+  <circle cx="150" cy="118" r="54" fill="#fef9c3"/>
+  <path d="M0 150c40-16 70-16 100 0s60 16 100 0 70-16 100 0v150H0z" fill="#0d9488"/>
+  <path d="M0 178c40-14 70-14 100 0s60 14 100 0 70-14 100 0v122H0z" fill="#0f766e"/>
+  <path d="M0 206c40-12 70-12 100 0s60 12 100 0 70-12 100 0v94H0z" fill="#134e4a"/>
+  <text x="22" y="270" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="52" letter-spacing="-2" fill="#fff">Chill</text>
+</svg>

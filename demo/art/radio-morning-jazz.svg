@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Made-up station logo for the demo -->
+  <defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#c2410c"/></linearGradient></defs>
+  <rect width="300" height="300" fill="url(#b)"/>
+  <circle cx="150" cy="150" r="104" fill="#fff7ed"/>
+  <path d="M74 166a76 76 0 0 1 152 0z" fill="#fb923c"/>
+  <g stroke="#fff7ed" stroke-width="7" stroke-linecap="round"><path d="M150 96v-14M110 108l-9-10M190 108l9-10M92 140l-12-5M208 140l12-5"/></g>
+  <path d="M70 172c20-10 40-10 60 0s40 10 60 0 30-8 40-4" fill="none" stroke="#c2410c" stroke-width="8" stroke-linecap="round"/>
+  <text x="150" y="214" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="34" fill="#9a3412">Morning</text>
+  <text x="150" y="240" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="20" letter-spacing="6" fill="#c2410c">JAZZ</text>
+</svg>

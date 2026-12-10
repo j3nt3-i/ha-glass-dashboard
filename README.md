@@ -3,7 +3,7 @@
 A phone-first, app-like look for Home Assistant: a bottom tab bar, content on frosted glass, and a handful of custom
 cards designed to match. Everything is plain JavaScript with no dependencies and no build step.
 
-**[Try it in your browser](https://j3nt3-i.github.io/ha-glass-dashboard/demo/playground.html)** · [Website](https://j3nt3-i.github.io/ha-glass-dashboard/)
+**[Try it in your browser](https://j3nt3-i.github.io/ha-glass-dashboard/demo/playground.html)** · [Website](https://j3nt3-i.github.io/ha-glass-dashboard/) · Made by [Jente Insing](https://github.com/j3nt3-i)
 
 ![Four phones: a home page with scene tiles on a glass sheet over a drawn house at dusk; the same home page as a glass page with rooms and lamps; the vacuum tab; the music tab](docs/images/overview.jpg)
 
@@ -136,13 +136,13 @@ run `./build.sh` after changing `src/`; `demo/thermo.html` and `demo/vacuum.html
 options are listed at the top of the file), and [`demo/playground.html`](demo/playground.html) puts that phone next to
 a settings panel; both are on the [website](https://j3nt3-i.github.io/ha-glass-dashboard/) too. The screenshots in `docs/images` come from
 [`demo/screenshots.mjs`](demo/screenshots.mjs) (Node 22+ and Chrome; run it while the server above is running).
-The house drawings come from mijn-huis-header; serve both repositories side by side for the full effect (the top of the script explains). The scene and lamp tiles on the demo's home page are stand-ins for the Mushroom cards on the author's dashboard ([`demo/stand-in-cards.js`](demo/stand-in-cards.js)).
+The house drawings come from mijn-huis-header; serve both repositories side by side for the full effect (the top of the script explains). The scene and lamp tiles on the demo's home page are stand-ins for the Mushroom cards on the author's dashboard ([`demo/stand-in-cards.js`](demo/stand-in-cards.js)). The radio logos and playlist covers in [`demo/art`](demo/art) are made up for the demo.
 
 To publish an update, rebuild, commit and create a GitHub release with a version tag (for example `v1.0.1`). HACS
 then offers versioned updates; without releases it tracks every commit on the default branch.
 
 ## License
 
-[MIT](LICENSE). The house drawings, as seen in `docs/images/overview.jpg`, `docs/images/weather.jpg` and the
+[MIT](LICENSE), © 2026 [Jente Insing](https://github.com/j3nt3-i). The house drawings, as seen in `docs/images/overview.jpg`, `docs/images/weather.jpg` and the
 playground, come from [mijn-huis-header](https://github.com/j3nt3-i/mijn-huis-header) and are not covered by this
 license.

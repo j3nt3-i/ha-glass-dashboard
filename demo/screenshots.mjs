@@ -110,7 +110,7 @@ try {
     await page('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: SCALE, mobile: true });
     await page('Page.navigate', { url: BASE + '/demo/phone.html?' + s.q });
     if (!(await waitFor('window.__demoReady === true'))) throw new Error('demo did not load: ' + s.q + ' (is the server running at ' + BASE + '?)');
-    await sleep(/mode=sheet/.test(s.q) ? 5000 : 2200);   // glass-sheet's first ticks, icons, fonts (and the animated house's layers)
+    await sleep(/mode=sheet/.test(s.q) ? 5000 : 3200);   // glass-sheet's first ticks, icons, fonts (and the animated house's layers)
     if (s.run) { await evaluate(s.run); await sleep(900); }
     const errs = await evaluate('window.__demoErrors');
     if (errs && errs.length) console.warn('  page errors:', errs);

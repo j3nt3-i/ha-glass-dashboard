@@ -72,6 +72,7 @@
 </span></div><div class="ios-home" aria-hidden="true" hidden></div>
 <script type="module">
   const q = new URLSearchParams(location.search);
+  const DEMO_BASE = new URL('.', location.href).href;   // (the address changes below: files next to this page from here)
   const MODE = q.get('mode') === 'page' ? 'page' : 'sheet';
   const VIEW = q.get('view') || 'home';
   let LIGHT = q.get('theme') === 'light';
@@ -132,9 +133,9 @@
   });
 
   // ---- the fake states ----
-  const artSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#7b3fe4"/></linearGradient></defs>' +
-    '<rect width="120" height="120" fill="url(#g)"/><circle cx="60" cy="60" r="34" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><circle cx="60" cy="60" r="8" fill="#fff" fill-opacity=".8"/></svg>';
-  const ART = 'data:image/svg+xml,' + encodeURIComponent(artSvg);
+  // made-up station logos and playlist covers (demo/art), drawn for this demo
+  const art = (f) => DEMO_BASE + 'art/' + f + '.svg';
+  const ART = art('radio-morning-jazz');
   const S = (state, attributes) => ({ state: String(state), attributes: attributes || {}, last_changed: new Date().toISOString(), last_updated: new Date().toISOString() });
   const spk = { supported_features: 152463, device_class: 'speaker' };
   const playing = { app_name: 'Default Media Receiver', media_title: 'Morning Jazz', media_artist: 'Demo Radio', media_content_id: 'media-source://demo/morning-jazz', media_content_type: 'music', entity_picture: ART };
@@ -198,7 +199,7 @@
     locale: { language: 'en', number_format: 'language', time_format: 'language' }, language: 'en',
     config: { unit_system: { temperature: '°C', length: 'km' }, time_zone: 'UTC', location_name: 'Demo home' },
     themes: { darkMode: !LIGHT, theme: 'default', themes: {} }, selectedTheme: null,
-    user: { id: 'demo-user', name: 'Alex', is_admin: true, is_owner: false },
+    user: { id: 'demo-user', name: 'Jente', is_admin: true, is_owner: false },
     callService(domain, service, data) {
       console.log('callService', domain, service, data);
       const d = data || {};
@@ -234,16 +235,16 @@
     { entity: 'media_player.everywhere_group', name: 'Everywhere', members: speakers.map((s) => s.entity) },
   ];
   const radio = [
-    { name: 'Morning Jazz', subtitle: 'Radio', media_content_id: 'media-source://demo/morning-jazz', live: true, color: '#c2410c' },
-    { name: 'News Hour', subtitle: 'Radio', media_content_id: 'media-source://demo/news-hour', live: true, color: '#0f766e' },
-    { name: 'Classic FM', subtitle: 'Radio', media_content_id: 'media-source://demo/classic-fm', live: true, color: '#7c3aed' },
-    { name: 'Pop Hits', subtitle: 'Radio', media_content_id: 'media-source://demo/pop-hits', live: true, color: '#be123c' },
+    { name: 'Morning Jazz', subtitle: 'Radio', media_content_id: 'media-source://demo/morning-jazz', live: true, image: art('radio-morning-jazz') },
+    { name: 'News Hour', subtitle: 'Radio', media_content_id: 'media-source://demo/news-hour', live: true, image: art('radio-news-hour') },
+    { name: 'Classical', subtitle: 'Radio', media_content_id: 'media-source://demo/classical', live: true, image: art('radio-classical') },
+    { name: 'Radio Pop', subtitle: 'Radio', media_content_id: 'media-source://demo/radio-pop', live: true, image: art('radio-pop') },
   ];
   const playlists = [
-    { name: 'Lo-fi Focus', subtitle: 'Playlist', media_content_id: 'media-source://demo/lofi-focus', color: '#4338ca' },
-    { name: 'Evening Classics', subtitle: 'Playlist', media_content_id: 'media-source://demo/evening-classics', color: '#9d174d' },
-    { name: 'Indie Rock', subtitle: 'Playlist', media_content_id: 'media-source://demo/indie-rock', color: '#0369a1' },
-    { name: 'Chill', subtitle: 'Playlist', media_content_id: 'media-source://demo/chill', color: '#15803d' },
+    { name: 'Lo-fi Focus', subtitle: 'Playlist', media_content_id: 'media-source://demo/lofi-focus', image: art('playlist-lofi-focus') },
+    { name: 'Evening Classics', subtitle: 'Playlist', media_content_id: 'media-source://demo/evening-classics', image: art('playlist-evening-classics') },
+    { name: 'Indie Rock', subtitle: 'Playlist', media_content_id: 'media-source://demo/indie-rock', image: art('playlist-indie-rock') },
+    { name: 'Chill', subtitle: 'Playlist', media_content_id: 'media-source://demo/chill', image: art('playlist-chill') },
   ];
   const items = radio.concat(playlists);
   const rooms = [

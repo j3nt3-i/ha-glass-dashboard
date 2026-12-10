@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Made-up playlist cover for the demo -->
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312e81"/><stop offset=".65" stop-color="#7c3aed"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs>
+  <rect width="300" height="300" fill="url(#s)"/>
+  <circle cx="214" cy="78" r="26" fill="#fef3c7"/><circle cx="226" cy="70" r="24" fill="#4338ca"/>
+  <g fill="#fff" opacity=".7"><circle cx="60" cy="50" r="2"/><circle cx="120" cy="34" r="1.6"/><circle cx="160" cy="70" r="1.4"/><circle cx="260" cy="130" r="1.8"/></g>
+  <path d="M0 210h300v90H0z" fill="#1e1b4b"/>
+  <rect x="36" y="168" width="128" height="10" rx="3" fill="#0f0d2e"/>
+  <path d="M58 168l10-34h20l10 34z" fill="#fbbf24"/><rect x="74" y="134" width="4" height="8" fill="#0f0d2e"/>
+  <path d="M40 178l-6 32M160 178l6 32" stroke="#0f0d2e" stroke-width="6"/>
+  <path d="M68 168l-40 40h120l-40-40z" fill="#fde68a" opacity=".18"/>
+  <text x="22" y="262" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="40" letter-spacing="-1.5" fill="#fff">Lo-fi Focus</text>
+</svg>

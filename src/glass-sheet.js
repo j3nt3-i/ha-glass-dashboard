@@ -47,11 +47,13 @@
 //   low_views            sheet mode: a view path or index, or a list of them, that open with the sheet low; all others
 //                        open high [the first view]
 //   greeting             show the greeting [true]
+//   greeting_views       the views (paths or indexes, a list) that show it, or all [the first view only]
 //   weather_entity       weather entity for the greeting, or none [the first weather.* entity]
 //   show_date            date in the greeting [true]
 //   show_lights          number of lights on in the greeting [true]
 //   Per view (in the view's own config):
-//     glass_sheet: { start: low | high, tab: false }   start overrides low_views; tab: false hides it from the tab bar
+//     glass_sheet: { start: low | high, tab: false, greeting: true | false }   start overrides low_views; tab: false hides
+//     it from the tab bar; greeting overrides greeting_views
 //   Views with `subview: true`, or not `visible` to the current user, get no tab.
 //
 // Advanced hooks (optional)
@@ -68,7 +70,7 @@
   const DEFAULTS = {
     mode: null, background: null, background_dark: null, background_position: 'center', background_size: 'cover',
     backdrop: 'aurora', backdrop_colors: null, low_views: null,
-    greeting: true, weather_entity: null, show_date: true, show_lights: true,
+    greeting: true, greeting_views: null, weather_entity: null, show_date: true, show_lights: true,
   };
   // one segment of the address, decoded (a view path such as "café" is percent-encoded in the address bar)
   const seg = (i) => { const s = location.pathname.split('/')[i] || ''; try { return decodeURIComponent(s); } catch (e) { return s; } };
@@ -327,6 +329,15 @@
     if (O.low_views != null) { const lv = [].concat(O.low_views).map(String); return lv.includes(path) || (i >= 0 && lv.includes(String(i))); }
     return i === 0;
   };
+  // does the view on screen show the greeting? (per view `glass_sheet.greeting`, else `greeting_views`, else the first view)
+  const greetHere = () => {
+    if (!O.greeting) return false;
+    const path = viewPath(), i = viewIndex(path), v = views()[i], g = v && v.glass_sheet && v.glass_sheet.greeting;
+    if (g === true || g === false) return g;
+    if (O.greeting_views === 'all' || O.greeting_views === true) return true;
+    if (O.greeting_views != null) { const gv = [].concat(O.greeting_views).map(String); return gv.includes(path) || (i >= 0 && gv.includes(String(i))); }
+    return i <= 0;
+  };
   // the view whose first section is measured to fit the low position: the first view that opens low
   const fitKey = () => viewKeys().find(isLowView) || viewKeys()[0] || '';
 
@@ -385,6 +396,8 @@
     showOnly(el);
     markNav(path);
     history.pushState(null, '', base() + path);
+    // the greeting belongs to some views only: show or hide it (and move page mode's cards) at once, not on the next tick
+    { const ha = document.querySelector('home-assistant'); if (ha && ha.hass) greet(ha); measure(view); }
     lastView = path;
     // tell HA about the new address (its _curView already matches, so it does not swap the page itself)
     window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
@@ -607,7 +620,7 @@
       // page mode: #view is the whole screen and never moves (span 1); the cards start below the greeting, or right
       // below the header without one
       let top = Math.round(safe + 76);
-      if (O.greeting) { const gh = els.greet.offsetHeight; if (gh > 0) top = Math.round(safe + 82 + gh + 18); }
+      if (greetHere()) { const gh = els.greet.offsetHeight; if (gh > 0) top = Math.round(safe + 82 + gh + 18); }
       setVar('--np-page-top', top + 'px');
       h = 0; l = 1;
     } else {
@@ -643,7 +656,7 @@
   };
   const WX = { sunny: 'sunny', 'clear-night': 'clear', partlycloudy: 'partly cloudy', cloudy: 'cloudy', rainy: 'rainy', pouring: 'pouring', snowy: 'snowy', 'snowy-rainy': 'sleet', fog: 'foggy', windy: 'windy', 'windy-variant': 'windy', hail: 'hail', lightning: 'thunder', 'lightning-rainy': 'thunderstorms' };
   const greet = (ha) => {
-    if (!O.greeting) { if (els.greet.style.visibility !== 'hidden') els.greet.style.visibility = 'hidden'; return; }
+    if (!greetHere()) { if (els.greet.style.visibility !== 'hidden') els.greet.style.visibility = 'hidden'; return; }
     if (els.greet.style.visibility) els.greet.style.visibility = '';
     const hr = new Date().getHours(), s = ha.hass.states, name0 = ((ha.hass.user && ha.hass.user.name) || 'there').split(' ')[0], name = name0.charAt(0).toUpperCase() + name0.slice(1);
     const hi = (hr < 6 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + ', ' + name + '!';

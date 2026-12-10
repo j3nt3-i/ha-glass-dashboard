@@ -118,6 +118,7 @@ All options are optional.
 | `backdrop_colors` | theme colours | Up to 4 CSS colours for the backdrop. Default: `--primary-color`, `--accent-color` and two hues derived from them. |
 | `low_views` | the first view | Sheet mode: a view path or index (counting from 0), or a list of them, for the views that open with the sheet low. All other views open high. |
 | `greeting` | `true` | Show the greeting at the top. |
+| `greeting_views` | the first view | Which views show the greeting: a view path or index, a list of them, or `all`. |
 | `weather_entity` | the first `weather.*` entity | Weather shown in the greeting. `none` hides the weather. |
 | `show_date` | `true` | Show the date in the greeting. |
 | `show_lights` | `true` | Show how many `light.*` entities are on. |
@@ -129,6 +130,7 @@ Per view, in the view's own config:
 | --- | --- | --- |
 | `glass_sheet.start` | from `low_views` | `low` or `high`: where the sheet opens for this view (sheet mode). |
 | `glass_sheet.tab` | `true` | `false` hides the view from the tab bar. |
+| `glass_sheet.greeting` | from `greeting_views` | `true` or `false`: show the greeting on this view. |
 
 ## How views become tabs
 

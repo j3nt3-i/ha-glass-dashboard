@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Made-up station logo for the demo -->
+  <defs><radialGradient id="b" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#2e1065"/></radialGradient></defs>
+  <rect width="300" height="300" fill="url(#b)"/>
+  <circle cx="150" cy="128" r="70" fill="none" stroke="#fcd34d" stroke-width="3"/>
+  <g fill="#fcd34d"><rect x="122" y="92" width="8" height="70" rx="4"/><rect x="170" y="80" width="8" height="70" rx="4"/>
+    <path d="M130 92l48-12v14l-48 12z"/><ellipse cx="118" cy="164" rx="16" ry="12" transform="rotate(-20 118 164)"/><ellipse cx="166" cy="152" rx="16" ry="12" transform="rotate(-20 166 152)"/></g>
+  <text x="150" y="238" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" letter-spacing="3" fill="#fef3c7">Classical</text>
+  <text x="150" y="266" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="15" letter-spacing="7" fill="#fcd34d">24 / 7</text>
+</svg>
