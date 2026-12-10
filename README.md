@@ -5,7 +5,7 @@ cards designed to match. Everything is plain JavaScript with no dependencies and
 
 **[Try it in your browser](https://j3nt3-i.github.io/ha-glass-dashboard/demo/playground.html)** · [Website](https://j3nt3-i.github.io/ha-glass-dashboard/) · Made by [Jente Insing](https://github.com/j3nt3-i)
 
-![Four phones: a home page with scene tiles on a glass sheet over a drawn house at dusk; the same home page as a glass page with rooms and lamps; the vacuum tab; the music tab](docs/images/overview.jpg)
+![Four phones: a home page with scene tiles on a glass sheet over a drawn house at dusk; the climate tab with three thermostats; the vacuum tab; the music tab](docs/images/overview.jpg)
 
 | Component | What it does |
 | --- | --- |

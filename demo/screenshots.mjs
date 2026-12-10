@@ -41,6 +41,7 @@ const SHOTS = [
   { file: 'page-home.jpg', q: 'mode=page&view=home&hour=19' },
   { file: 'page-scrolled.jpg', q: 'mode=page&view=home&hour=19', run: `${VIEW}.scrollTop = 420` },
   { file: 'page-music.jpg', q: 'mode=page&view=music&hour=19' },
+  { file: 'page-climate.jpg', q: 'mode=page&view=climate&hour=19' },
   { file: 'page-vacuum.jpg', q: 'mode=page&view=vacuum&hour=19' },
   // close-ups of the cards
   { file: 'card-thermo.jpg', q: 'mode=page&view=climate&hour=19', clip: SECTION(0) + '.children[1]' },
@@ -61,7 +62,7 @@ for (const h of HOUSES) SHOTS.push({ file: 'house-' + h + '.jpg', q: 'mode=sheet
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 // composed images: phones side by side (HERO=<comma list> replaces the overview's phones)
 const COMPOSE = [
-  { file: 'overview.jpg', list: (process.env.HERO || 'sheet-low.jpg,page-home.jpg,page-vacuum.jpg,page-music.jpg').split(',') },
+  { file: 'overview.jpg', list: (process.env.HERO || 'sheet-low.jpg,page-climate.jpg,page-vacuum.jpg,page-music.jpg').split(',') },
   { file: 'weather.jpg', list: HOUSES.map((h) => 'house-' + h + '.jpg') },
 ];
 

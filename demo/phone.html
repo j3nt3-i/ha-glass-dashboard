@@ -20,6 +20,7 @@
     &wind=0|1|2 (the house: calm, windy, storm) &animate=0 (the house drawing stands still)
     &tour=1 | home (plays by itself, for the website: scenes are tapped, the sheet or page scrolls)
     &tour=vacuum (with &view=vacuum: Clean, two rooms picked, the robot drives off and cleans on a drawn map, then docks)
+    &tour=climate (with &view=climate: the bedroom is turned up and starts heating, the living room down, then back)
     &tour=music (with &view=music: nothing plays, a station is started on Downstairs, the mini player comes up, the
       Now playing page opens and closes, a playlist follows, then it stops)
     &device=none (no iPhone status bar, notch and home indicator; by default the page acts like an iPhone, with its
@@ -219,7 +220,9 @@
     callService(domain, service, data) {
       console.log('callService', domain, service, data);
       const d = data || {};
-      if (domain === 'climate' && service === 'set_temperature') ids(d).forEach((e) => setState(e, null, { temperature: d.temperature }));
+      if (domain === 'climate' && service === 'set_temperature') ids(d).forEach((e) => {   // (it heats while the target is above the room)
+        const a = states[e] && states[e].attributes; if (!a) return;
+        setState(e, null, { temperature: d.temperature, hvac_action: states[e].state === 'heat' && d.temperature > a.current_temperature + 0.2 ? 'heating' : 'idle' }); });
       else if (domain === 'media_player' && service === 'volume_set') ids(d).forEach((e) => setState(e, null, { volume_level: d.volume_level }));
       else if (domain === 'select' && service === 'select_option') ids(d).forEach((e) => setState(e, d.option));
       else if (domain === 'vacuum' && service === 'set_fan_speed') ids(d).forEach((e) => setState(e, null, { fan_speed: d.fan_speed }));
@@ -578,6 +581,18 @@
           await tap(v() && v().querySelector('.dock'));                           // back to the dock
           for (let i = 0; i < 60 && states['vacuum.demo_robot'].state !== 'docked'; i++) await wait(500);
           await wait(4500);
+        }
+      } else if (TOUR === 'climate') {
+        const btn = (n, dir) => { const c = card('glass-thermo-card', n); return c && c.querySelector(dir > 0 ? '.up' : '.down'); };
+        const taps = async (n, dir, k) => { for (let i = 0; i < k; i++) { await tap(btn(n, dir)); await wait(380); } };
+        for (;;) {
+          await wait(1200);
+          await taps(1, 1, 3); await wait(2600);     // Bedroom up to 18.5 °C: it starts heating, the card warms up
+          await taps(0, -1, 4); await wait(2600);    // Living room down to 19.5 °C: below the room, it stops heating
+          await taps(2, 1, 2); await wait(2400);     // Room 1 & 2 a degree up
+          await taps(1, -1, 3); await wait(1200);    // and back as it was
+          await taps(0, 1, 4); await wait(1200);
+          await taps(2, -1, 2); await wait(2200);
         }
       } else if (TOUR === 'music') {
         const off = () => { media('turn_off', { entity_id: speakers.map((x) => x.entity) }); push(); };
