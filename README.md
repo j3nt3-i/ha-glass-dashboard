@@ -10,7 +10,7 @@ cards designed to match. Everything is plain JavaScript with no dependencies and
 | Component | What it does |
 | --- | --- |
 | [**glass-sheet**](docs/glass-sheet.md) | Turns one dashboard into an app-like screen: a bottom tab bar from your views, a greeting with date, weather and lights on, and the content on frosted glass with native iOS scrolling and bounce. With your own background picture, the content sits on a glass **sheet** you can slide down to see the picture. Without one, it is a normal scrolling **page** (no sheet, no handle) with glass cards over a slowly drifting colour backdrop made from your theme. |
-| [**glass-vacuum-card**](docs/glass-vacuum-card.md) | A robot vacuum card in the style of the vendor apps: battery and status, the live map while it cleans, room picking, suction and mode, and which rooms it is cleaning right now. Works out of the box with the Home Assistant Roborock integration. |
+| [**glass-vacuum-card**](docs/glass-vacuum-card.md) | A robot vacuum card in the style of the vendor apps: battery and status, the live map with the path it drove while it cleans, room picking, suction and mode, and which rooms it is cleaning right now. Works out of the box with the Home Assistant Roborock integration. |
 | [**glass-music-cards**](docs/glass-music-cards.md) | Three cards for Cast speakers (and optionally Spotify): a Sonos-style card per group of speakers with one volume slider that keeps their differences, a shelf of radio stations and playlists to start, and a mini player that sits above the tab bar. |
 | [**glass-thermo-card**](docs/glass-thermo-card.md) | A simple thermostat tile: room temperature, a big target between − and +, and a soft tint while it heats or cools. |
 

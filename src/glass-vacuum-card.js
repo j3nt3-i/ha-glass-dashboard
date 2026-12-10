@@ -35,7 +35,8 @@
  *   map: image.<p>_map                image or camera entity with the live map (shown while it works); device
  *                                     lookup: the image with translation key "map", else the image named after the
  *                                     selected map, else the first image (then camera) on the device
- *   map_style: plan                   plan = redraw a Roborock map as a clean blueprint-style floor plan (falls back to
+ *   map_style: plan                   plan = redraw a Roborock map as a clean blueprint-style floor plan, with the path
+ *                                     it drove as a glowing line (falls back to
  *                                     the picture as is when it can't find rooms and the robot in it);
  *                                     image = always show the map picture as is
  *   room_labels: {}                   plan style only: { 'r,g,b': 'Label' } room colour in the map -> label
@@ -124,6 +125,18 @@
   // closed, every room colour and the outer wall as straight rectilinear outlines, the robot as a dot ----
   const WALL = [93, 109, 126];
   const DOCK = ['160,195,173', '97,181,172'];
+  // the path it drove: a Roborock map draws it in one light blue (147,194,238) while it cleans; drawn again as a
+  // glowing line on the plan
+  const drawTrail = (o, d, w, h, PAD, CS, CELL) => {
+    const m = document.createElement('canvas'); m.width = w; m.height = h; const g = m.getContext('2d'), id = g.createImageData(w, h); let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] === 147 && d[i + 1] === 194 && d[i + 2] === 238 && d[i + 3] > 10) { id.data[i] = id.data[i + 1] = id.data[i + 2] = id.data[i + 3] = 255; n++; }
+    if (n < 10) return;
+    g.putImageData(id, 0, 0);
+    const k = CS / CELL, t = document.createElement('canvas'); t.width = Math.ceil(w * k); t.height = Math.ceil(h * k);
+    const tg = t.getContext('2d'); tg.imageSmoothingEnabled = true; tg.drawImage(m, 0, 0, t.width, t.height);
+    tg.globalCompositeOperation = 'source-in'; tg.fillStyle = '#c4f1ff'; tg.fillRect(0, 0, t.width, t.height);
+    o.save(); o.globalAlpha = 0.8; o.shadowColor = 'rgba(111,224,255,.95)'; o.shadowBlur = 12; o.drawImage(t, PAD, PAD); o.restore();
+  };
   const planFromMap = (img, labels) => {
     labels = labels || {};
     const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
@@ -198,6 +211,7 @@
     const fl = new Uint8Array(gw * gh); for (let j = 0; j < fl.length; j++) fl[j] = floorCnt[j] > CELL * CELL * 0.35 ? 1 : 0;
     const outer = outline(clean(fl, 3));
     if (outer.length > 3) { path(outer); o.lineJoin = 'miter'; o.shadowColor = 'rgba(47,184,255,.9)'; o.shadowBlur = 22; o.lineWidth = 10; o.strokeStyle = '#6fe0ff'; o.stroke(); o.shadowBlur = 0; }
+    drawTrail(o, d, w, h, PAD, CS, CELL);
     // labels (room_labels: map colour -> name)
     const fs = Math.round(out.width / 15); o.textAlign = 'center'; o.textBaseline = 'middle';
     for (const k in stat) { const st = stat[k]; if (st.n < 500 || !labels[k]) continue;
