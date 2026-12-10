@@ -1,6 +1,6 @@
 # glass-sheet
 
-<img src="images/page-home.jpg" width="240" alt="Page mode: a glass page over a colour backdrop"> <img src="images/sheet-low.jpg" width="240" alt="Sheet mode: the sheet resting low over a picture"> <img src="images/sheet-high.jpg" width="240" alt="Sheet mode: the sheet slid up">
+<img src="images/page-light.jpg" width="240" alt="Page mode: a glass page over a colour backdrop, in a light theme"> <img src="images/sheet-low.jpg" width="240" alt="Sheet mode: the sheet resting low over a picture"> <img src="images/sheet-high.jpg" width="240" alt="Sheet mode: the sheet slid up">
 
 Try every option in the [playground](https://j3nt3-i.github.io/ha-glass-dashboard/demo/playground.html): it builds the config for you.
 

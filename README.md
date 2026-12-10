@@ -21,7 +21,7 @@ already have.
 
 | No picture: a glass page | With a picture: a glass sheet |
 | --- | --- |
-| <img src="docs/images/page-home.jpg" width="260" alt="Glass page with scenes and lamps over a colour backdrop"> <img src="docs/images/page-scrolled.jpg" width="260" alt="The page scrolled, with a frosted header"> | <img src="docs/images/sheet-low.jpg" width="260" alt="The sheet resting low over a drawing of a house"> <img src="docs/images/sheet-high.jpg" width="260" alt="The sheet slid up"> |
+| <img src="docs/images/page-light.jpg" width="260" alt="The climate tab as a glass page in a light theme"> <img src="docs/images/page-scrolled.jpg" width="260" alt="The music tab scrolled, with a frosted header"> | <img src="docs/images/sheet-low.jpg" width="260" alt="The sheet resting low over a drawing of a house"> <img src="docs/images/sheet-high.jpg" width="260" alt="The sheet slid up"> |
 
 ### Your house, in any weather
 
