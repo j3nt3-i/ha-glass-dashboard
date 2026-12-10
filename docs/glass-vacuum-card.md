@@ -11,7 +11,7 @@ A robot vacuum card for Home Assistant, modelled on the Roborock app.
 - **Dock** sends it home.
 - **Cog (robot panel):** switches for auto-empty, do not disturb and child lock, *Empty bin now* (tap twice to confirm), voice volume and maintenance counters. *All settings* opens Home Assistant's own dialog for the vacuum.
 
-The card has a dark, frosted "glass" look and is designed for dark themes. It fits the rest of the `ha-glass-dashboard` cards, but it also works on its own.
+The card has a frosted "glass" look that follows your theme: dark glass with white text on a dark theme, light glass with dark text on a light one. The map always sits on a dark surface, like a screen, so the glowing floor plan stays readable. It fits the rest of the `ha-glass-dashboard` cards, but it also works on its own.
 
 ## Requirements
 

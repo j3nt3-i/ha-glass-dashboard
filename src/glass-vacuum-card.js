@@ -215,6 +215,13 @@
     return out;
   };
   const svg = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+  // a light theme (dark text on the page): read from the theme's text colour where the card sits (glass-sheet sets it
+  // per surface), else from Home Assistant's dark-mode flag
+  const lightAt = (el, h) => {
+    const m = el.isConnected && /^\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(getComputedStyle(el).getPropertyValue('--rgb-primary-text-color'));
+    if (m) return 0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3] < 128;
+    const t = h && h.themes; return !!(t && t.darkMode === false);
+  };
   const STYLE = `
     :host { display: block; }
     .card { display: block; box-sizing: border-box; padding: 0 0 96px; border: none !important; box-shadow: none !important; overflow: visible; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
@@ -490,6 +497,19 @@
       -webkit-backdrop-filter: blur(30px) saturate(1.8) brightness(1.05); backdrop-filter: blur(30px) saturate(1.8) brightness(1.05); border: none;
       box-shadow: inset 0 1px 1px rgba(255,255,255,.30), inset 1px 0 1px rgba(255,255,255,.08), inset -1px 0 1px rgba(255,255,255,.06), inset 0 -1px 1px rgba(0,0,0,.30),
         inset 0 0 22px rgba(255,255,255,.05), 0 18px 60px rgba(0,0,0,.55), 0 2px 10px rgba(0,0,0,.25); }
+    /* light theme (the card's light attribute): light glass with dark ink; the map keeps a dark surface, like a screen,
+       so the glowing floor plan (and a Roborock map picture) stays readable */
+    :host([light]) .act.dock { background: color-mix(in srgb, var(--ink) 7%, rgba(255, 255, 255, 0.72)); }
+    :host([light]) .act.go:disabled { background: color-mix(in srgb, rgb(var(--acc)) 35%, #e4e7ec); color: rgba(255,255,255,.85); }
+    :host([light]) .actions::before { background: linear-gradient(to bottom, transparent, rgba(246, 247, 249, 0.85) 45%); }
+    :host([light]) .scrim { background: rgba(20, 22, 28, .28); }
+    :host([light]) .panel { background: radial-gradient(130% 55% at 12% 0%, rgba(255,255,255,.7), rgba(255,255,255,0) 60%), rgba(250, 250, 252, 0.84);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 1px rgba(0,0,0,.06), 0 18px 60px rgba(0,0,0,.22), 0 2px 10px rgba(0,0,0,.08); }
+    :host([light]) .wide.s-bin.ask { background: rgba(211, 47, 47, 0.12); color: #b3261e; }
+    :host([light]) .working .map { background: rgba(14, 20, 28, 0.9); }
+    :host([light]) .arriving .map { animation: rb-dark-out 2.4s forwards; }   /* (the dark fades with the map as it comes home) */
+    @keyframes rb-dark-out { 0%, 62% { background-color: rgba(14, 20, 28, 0.9); } 100% { background-color: var(--np-cardnow, rgba(255, 255, 255, 0.5)); } }
+    :host([light]) .map { transition: background-color 600ms ease; }   /* (light tiles <-> dark map, softly) */
     button:focus-visible { outline: 2px solid rgb(var(--acc)); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   `;
@@ -614,7 +634,7 @@
       const low = this.getBoundingClientRect().top > window.innerHeight * 0.45;
       if (card.classList.contains('low') !== low) card.classList.toggle('low', low);
     }
-    set hass(h) { this._hass = h; if (this._c) this._render(); }
+    set hass(h) { this._hass = h; this.toggleAttribute('light', lightAt(this, h)); if (this._c) this._render(); }
     // entity for an option: the configured id; else found on the vacuum's device; else the object-id suffix name
     // (with an explicit entity_prefix the suffix name is tried first). null when off or not in HA
     _ent(key) {

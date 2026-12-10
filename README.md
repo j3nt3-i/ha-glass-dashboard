@@ -109,9 +109,10 @@ Each view becomes a tab (its `icon` and `title` are used). Want your own picture
 
 - **Made for phones.** It is designed for the Companion app and mobile browsers in portrait. It works on a desktop,
   but that isn't where it shines.
-- **Themes.** glass-sheet, the thermostat card and the music cards follow your light or dark theme (on a light theme the
-  thermostat's heat and cool colours get deeper so they stay readable, and the music sheets turn to light glass; the mini
-  player and a playing group card keep the colour of the album art). The vacuum card is designed for a dark look.
+- **Themes.** Everything follows your light or dark theme. On a light theme the thermostat's heat and cool colours get
+  deeper so they stay readable, the music and vacuum panels turn to light glass with dark text, and the vacuum's map keeps
+  a dark surface so the glowing floor plan stays readable. The mini player and a playing group card keep the colour of
+  the album art.
 - **Frontend internals.** glass-sheet hooks into parts of the Home Assistant dashboard frontend that are not a public
   API (`hui-root`, `ha-tab-group`, `partial-panel-resolver`). It was last checked on Home Assistant 2026.12 and may
   need an update after a frontend release. The cards only use the normal card API.
