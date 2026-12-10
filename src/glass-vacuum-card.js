@@ -305,6 +305,11 @@
       transition: transform 160ms cubic-bezier(.2,.8,.2,1), background-color 200ms; -webkit-tap-highlight-color: transparent; }
     .act:active { transform: scale(0.95); }
     .act svg { width: 24px; height: 24px; fill: currentColor; }
+    /* on its way home: the house turns into a spinner */
+    .act .spin { display: none; width: 20px; height: 20px; margin: 2px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: rb-spin .9s linear infinite; }
+    .act.dock.going svg { display: none; }
+    .act.dock.going .spin { display: block; }
+    @keyframes rb-spin { to { transform: rotate(360deg); } }
     .act.go { background: rgb(var(--acc)); color: #fff; }
     /* disabled stays solid (it floats over the list), only greyer */
     .act:disabled { cursor: default; }
@@ -551,7 +556,7 @@
         '<button class="modebar" type="button"><span class="ic"></span><span class="mt"></span><span class="chev">›</span></button>' +
         '<div class="picker"><div class="tabs" role="tablist"><button class="tab t-full" type="button" role="tab">' + svg(P.house) + 'Whole house</button><button class="tab t-rooms" type="button" role="tab"><svg viewBox="0 0 24 24"><path d="M3,11H11V3H3M5,5H9V9H5M13,21H21V13H13M15,15H19V19H15M3,21H11V13H3M5,15H9V19H5M13,3V11H21V3M19,9H15V5H19Z"/></svg>Rooms</button></div>' +
         '<div class="pills">' + rooms + '</div></div>' +
-        '<div class="actions"><button class="act go" type="button"></button><button class="act dock" type="button">' + svg(P.dock) + '<span class="t">Dock<span class="sub dsub"></span></span></button></div>' +
+        '<div class="actions"><button class="act go" type="button"></button><button class="act dock" type="button">' + svg(P.dock) + '<i class="spin" aria-hidden="true"></i><span class="t">Dock<span class="sub dsub"></span></span></button></div>' +
         '<div class="scrim"></div><div class="panel" role="dialog" aria-label="Vacuum settings"><div class="ph"><b class="ptitle">Settings</b><button class="x" type="button" aria-label="Close">✕</button></div>' +
         '<div class="g-start"><div class="sec s-what">What to clean</div></div>' +
         '<div class="g-clean"><div class="sec s-fanh">Suction</div><div class="seg s-fan"></div>' +
@@ -904,6 +909,7 @@
       go.disabled = s === 'unavailable';
       $('.dsub').textContent = s === 'docked' ? 'Docked' : s === 'returning' ? 'On its way' : 'Go home';
       $('.dock').disabled = s === 'docked' || s === 'unavailable';
+      $('.dock').classList.toggle('going', s === 'returning');
     }
     getCardSize() { return 9; }
     getGridOptions() { return { columns: 12, min_columns: 6, rows: 'auto' }; }

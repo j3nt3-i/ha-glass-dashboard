@@ -496,7 +496,11 @@
     // page mode: the header turns to frosted glass once the page scrolls under it
     const sc = pageMode && view.scrollTop > 6;
     if (hui.hasAttribute('np-scrolled') !== sc) hui.toggleAttribute('np-scrolled', sc);
-    els.handle.style.transform = ov > 0 ? 'translate3d(0,' + ov.toFixed(1) + 'px,0)' : '';
+    // put the handle exactly on the glass's top edge, measured: whether WebKit keeps the sticky handle pinned during the
+    // bounce or lets it travel with the content differs per page, and a fixed +ov moved it twice as fast on some pages
+    let ty = 0;
+    if (ov > 0) { const cur = els.handle._ty || 0, nat = els.handle.getBoundingClientRect().top - cur; ty = els.glass.getBoundingClientRect().top - nat; if (Math.abs(ty) < 0.5) ty = 0; }
+    if (ty !== (els.handle._ty || 0)) { els.handle._ty = ty; els.handle.style.transform = ty ? 'translate3d(0,' + ty.toFixed(1) + 'px,0)' : ''; }
     if (y === painted) return;
     painted = y;
     // (page mode: always fully up, also while the page bounces at the top)
