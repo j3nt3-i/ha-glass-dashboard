@@ -11,7 +11,7 @@ file, `src/glass-music-cards.js`.
 | `custom:glass-music-shelf-card` | A swipeable shelf of big covers: playlists, radio streams, anything that can play. Tap a cover and a "Where should it play?" sheet opens: tick speakers (or tap a preset such as "Everywhere"), then Play. If other speakers are already playing, it asks "Stop that and play here" or "Play both". |
 | `custom:glass-music-mini-player` | A small "now playing" bar fixed at the bottom of the screen, tinted with the colour of the album art. Tap it for a full-screen player (artwork, previous/play/next, volume, speakers). Swipe it up for an overview with a group card for every group of speakers that is playing. The bar hides while nothing plays. |
 
-The cards are designed for a dark dashboard (white text on dark glass).
+The cards follow your theme. On a dark theme they are white text on dark glass; on a light theme the shelf titles and an idle group card take the theme's text colours and the *Where should it play?* and *Speakers* sheets turn to light glass with dark text. The mini player, the Now playing page and a playing group card always take the colour of the album art, with white text.
 
 ## Requirements
 
